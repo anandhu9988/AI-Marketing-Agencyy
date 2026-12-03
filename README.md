@@ -65,7 +65,13 @@ The Chief of Staff is read-only by design (it never writes to a Sheet or sends e
 
 ## Submission links
 
-- Live Google Sheet ledger: _add link_
-- Daily brief emails: _see `docs/emails/`_
-- Screen recording: _add link_
-- Presentation: _add link_
+| Item | Link | Status |
+|---|---|---|
+| Brand site (First Commit) | [anandhu9988.github.io/AI-Marketing-Agencyy/site/](https://anandhu9988.github.io/AI-Marketing-Agencyy/site/) | Live |
+| Agency "Work with us" page | [anandhu9988.github.io/AI-Marketing-Agencyy/agency/](https://anandhu9988.github.io/AI-Marketing-Agencyy/agency/) | Live |
+| Client Instagram | [@firstcommit.tips](https://www.instagram.com/firstcommit.tips/) | Live |
+| Installation proof | `employees/*/.installed.json` (8 receipts) | Done |
+| Live Google Sheet ledger | _view-only link to be added_ | Pending |
+| Daily brief email copies | [`docs/emails/`](docs/emails/) | Collecting |
+| Screen recording | _link to be added_ | Pending |
+| Presentation (PPT) | _link to be added_ | Pending |
