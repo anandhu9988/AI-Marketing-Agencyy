@@ -71,7 +71,7 @@ The Chief of Staff is read-only by design (it never writes to a Sheet or sends e
 | Agency "Work with us" page | [anandhu9988.github.io/AI-Marketing-Agencyy/agency/](https://anandhu9988.github.io/AI-Marketing-Agencyy/agency/) | Live |
 | Client Instagram | [@firstcommit.tips](https://www.instagram.com/firstcommit.tips/) | Live |
 | Installation proof | `employees/*/.installed.json` (8 receipts) | Done |
-| Live Google Sheet ledger | _view-only link to be added_ | Pending |
+| Live Google Sheet ledger | [AI Agency Ledger (view only)](https://docs.google.com/spreadsheets/d/1KvlmwEq3FcHmQTZHlFi7RhCakF6beVFyRcMva4ihFWc/edit?usp=sharing) | Live |
 | Daily brief email copies | [`docs/emails/`](docs/emails/) | Collecting |
 | Screen recording | _link to be added_ | Pending |
 | Presentation (PPT) | _link to be added_ | Pending |
