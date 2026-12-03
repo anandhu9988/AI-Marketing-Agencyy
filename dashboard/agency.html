@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Marketing Agency · Operations dashboard</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/index.css">
+<style>
+  :root {
+    --bg:#0a0a0b; --panel:#141416; --panel2:#1b1b1e; --line:#26262a; --text:#f2f2f3;
+    --mute:#8b8b92; --dim:#5c5c63; --ok:#3ccf7a; --warn:#f0b429; --bad:#ef5350; --skip:#6b6b73;
+    --accent:#a9cdf5; --r:16px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:14px/1.45 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color:inherit; text-decoration:none; }
+  .app { display:grid; grid-template-columns:232px 1fr; min-height:100vh; }
+
+  /* sidebar */
+  aside { border-right:1px solid var(--line); padding:20px 14px; display:flex; flex-direction:column; gap:22px; position:sticky; top:0; height:100vh; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:600; padding:0 8px; }
+  .logo { width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg,#dbeafe,#7fb2ec); display:grid; place-items:center; color:#0a0a0b; font-weight:800; font-size:13px; }
+  .navlabel { color:var(--dim); font-size:11px; text-transform:uppercase; letter-spacing:.08em; padding:0 10px 6px; }
+  nav a { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; color:var(--mute); }
+  nav a:hover, nav a.on { background:var(--panel2); color:var(--text); }
+  nav svg { width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.8; }
+  .switch { margin-top:auto; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; font-size:12px; color:var(--mute); }
+  .switch a { display:block; margin-top:8px; color:var(--text); font-weight:500; }
+
+  main { padding:24px 28px 40px; min-width:0; }
+  header.top { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:20px; }
+  h1 { font-size:22px; font-weight:600; letter-spacing:-.01em; }
+  .sub { color:var(--mute); font-size:13px; margin-top:2px; }
+  .badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:5px 10px; border-radius:99px; background:var(--panel2); border:1px solid var(--line); color:var(--mute); }
+  .dot { width:7px; height:7px; border-radius:50%; background:var(--skip); display:inline-block; }
+  .dot.ok { background:var(--ok); } .dot.warn { background:var(--warn); } .dot.bad { background:var(--bad); }
+
+  .grid { display:grid; gap:14px; }
+  .kpis { grid-template-columns:repeat(5, 1fr); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; min-width:0; }
+  .card h3 { font-size:13px; font-weight:500; color:var(--mute); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .big { font-size:30px; font-weight:600; letter-spacing:-.02em; margin-top:10px; }
+  .big small { font-size:14px; color:var(--mute); font-weight:400; margin-left:4px; }
+  .note { color:var(--dim); font-size:12px; margin-top:4px; }
+  .hero { background:linear-gradient(140deg,#e8f1fc 0%,#a9cdf5 55%,#6f9fd8 100%); color:#0b1220; border:none; }
+  .hero h3, .hero .note { color:#2b3a52; }
+
+  .row2 { grid-template-columns:1.6fr 1fr; margin-top:14px; }
+  .row3 { grid-template-columns:1fr; margin-top:14px; }
+  svg.chart { width:100%; height:auto; display:block; margin-top:14px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--mute); margin-top:10px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:13px; }
+  th { text-align:left; color:var(--dim); font-weight:500; font-size:12px; padding:8px 10px; border-bottom:1px solid var(--line); }
+  td { padding:10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  .pill { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:3px 9px; border-radius:99px; background:var(--panel2); white-space:nowrap; }
+  .pill.ok { color:var(--ok); } .pill.warn { color:var(--warn); } .pill.bad { color:var(--bad); } .pill.skip { color:var(--mute); }
+  .role { font-weight:500; } .kit { color:var(--dim); font-size:12px; }
+  .task { color:var(--mute); max-width:420px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .scroll { overflow-x:auto; }
+  #t-ledger .task { max-width:230px; } #t-ledger td:nth-child(2) { white-space:nowrap; }
+
+  .health li { list-style:none; display:flex; justify-content:space-between; gap:10px; padding:11px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .health li:last-child { border-bottom:none; }
+  .health span:last-child { color:var(--mute); text-align:right; }
+  .client { display:flex; align-items:center; gap:12px; padding:12px 0; }
+  .avatar { width:38px; height:38px; border-radius:10px; background:#f2eee5; color:#191919; display:grid; place-items:center; font-weight:800; }
+  .btn { display:inline-block; margin-top:12px; padding:8px 12px; border-radius:10px; background:var(--text); color:var(--bg); font-weight:500; font-size:13px; }
+  .sel { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:4px 8px; font:inherit; font-size:12px; }
+  footer { color:var(--dim); font-size:12px; margin-top:22px; }
+
+  @media (max-width:1100px) { .kpis { grid-template-columns:repeat(3,1fr); } .row2 { grid-template-columns:1fr; } }
+  @media (max-width:760px) {
+    .app { grid-template-columns:1fr; } aside { position:static; height:auto; flex-direction:row; flex-wrap:wrap; align-items:center; }
+    aside nav, .navlabel, .switch { display:none; } main { padding:18px 14px 32px; } .kpis { grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">AI</div>AI Marketing Agency</div>
+    <div>
+      <div class="navlabel">Agency</div>
+      <nav>
+        <a class="on" href="#overview"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Overview</a>
+        <a href="#agents"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 5"/></svg>AI employees</a>
+        <a href="#ledger"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Run ledger</a>
+        <a href="#clients"><svg viewBox="0 0 24 24"><path d="M4 7h16v12H4z"/><path d="M9 7V5h6v2"/></svg>Clients</a>
+        <a href="#pipeline"><svg viewBox="0 0 24 24"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg>Pipeline health</a>
+      </nav>
+    </div>
+    <div class="switch">Viewing as <b>agency team</b><a href="client.html">→ Open client dashboard</a></div>
+  </aside>
+
+  <main>
+    <header class="top" id="overview">
+      <div>
+        <h1>Operations overview</h1>
+        <div class="sub">8 AI employees · 1 client · every run logged to the Google Sheet ledger</div>
+      </div>
+      <span class="badge" id="source"><span class="dot"></span>Loading ledger…</span>
+    </header>
+
+    <section class="grid kpis">
+      <div class="card hero"><h3>Runs logged</h3><div class="big" id="k-runs">–</div><div class="note" id="k-runs-n">all time</div></div>
+      <div class="card"><h3>Completed ok <span class="dot ok"></span></h3><div class="big" id="k-ok">–</div><div class="note" id="k-ok-n"></div></div>
+      <div class="card"><h3>Active employees</h3><div class="big" id="k-active">–<small>/ 8</small></div><div class="note">have logged at least one run</div></div>
+      <div class="card"><h3>Last run</h3><div class="big" id="k-last" style="font-size:22px">–</div><div class="note" id="k-last-n"></div></div>
+      <div class="card"><h3>Drafts awaiting approval</h3><div class="big">1</div><div class="note">First Commit · Instagram · held for our click</div></div>
+    </section>
+
+    <section class="grid row2">
+      <div class="card">
+        <h3>Runs per day · last 35 days <span class="kit">Europe/Riga</span></h3>
+        <svg class="chart" id="c-days" viewBox="0 0 700 220"></svg>
+        <div class="legend">
+          <span><i class="dot ok"></i>ok</span><span><i class="dot warn"></i>partial</span>
+          <span><i class="dot bad"></i>failed</span><span><i class="dot"></i>skipped</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Runs by employee</h3>
+        <svg class="chart" id="c-agents" viewBox="0 0 400 300"></svg>
+      </div>
+    </section>
+
+    <section class="grid row3" id="agents">
+      <div class="card">
+        <h3>AI employees <span class="kit">from markfulton/ai-employees, installed with .installed.json receipts</span></h3>
+        <div class="scroll"><table id="t-agents">
+          <thead><tr><th>Agency role</th><th>Status</th><th>Runs</th><th>Last run</th><th>Last task</th></tr></thead><tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <section class="grid row2">
+      <div class="card" id="ledger">
+        <h3>Ledger entries <span style="display:flex;gap:6px;margin-left:auto;margin-right:10px"><select id="f-agent" class="sel"><option value="">All employees</option></select><select id="f-status" class="sel"><option value="">All statuses</option><option value="ok">ok</option><option value="warn">partial</option><option value="bad">failed</option><option value="skip">skipped</option></select></span><a class="kit" href="https://docs.google.com/spreadsheets/d/1KvlmwEq3FcHmQTZHlFi7RhCakF6beVFyRcMva4ihFWc/edit?usp=sharing" target="_blank" rel="noopener">Open Sheet ↗</a></h3>
+        <div class="scroll"><table id="t-ledger">
+          <thead><tr><th>Time</th><th>Employee</th><th>Task</th><th>Status</th></tr></thead><tbody></tbody>
+        </table></div>
+      </div>
+      <div class="grid" style="gap:14px">
+        <div class="card" id="pipeline">
+          <h3>Pipeline health</h3>
+          <ul class="health">
+            <li><span><i class="dot ok"></i> Run logs → Sheet (sheet-sync.mjs)</span><span id="h-sync">–</span></li>
+            <li><span><i class="dot ok"></i> Duplicate guard (Key column)</span><span>active</span></li>
+            <li><span><i class="dot ok"></i> Daily brief email</span><span>08:00 every day</span></li>
+            <li><span><i class="dot warn"></i> Routine schedules</span><span>started by hand for now</span></li>
+            <li><span><i class="dot warn"></i> Auto-publishing</span><span>held: no channel released</span></li>
+          </ul>
+        </div>
+        <div class="card" id="clients">
+          <h3>Clients</h3>
+          <div class="client"><div class="avatar">FC</div><div><div class="role">First Commit</div><div class="kit">@firstcommit.tips · tech tips for beginners</div></div></div>
+          <div class="note">New leads arrive through the "Work with us" page → aimarketingagency.riga@gmail.com. Lead tracking is not connected to this dashboard yet.</div>
+          <a class="btn" href="client.html">Open client dashboard</a>
+        </div>
+      </div>
+    </section>
+
+    <footer id="foot">Data: AI Agency Ledger (Google Sheet). If the Sheet can't be reached, the dashboard shows the snapshot from 3 Dec 2026, 11:15.</footer>
+  </main>
+</div>
+
+<script>
+const SHEET_ID = "1KvlmwEq3FcHmQTZHlFi7RhCakF6beVFyRcMva4ihFWc";
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Ledger`;
+const TZ = "Europe/Riga";
+
+const AGENTS = [
+  { role:"Project Manager",     kit:"Chief of Staff" },
+  { role:"Lead Researcher",     kit:"SEO/AEO Employee" },
+  { role:"Content Writer",      kit:"Social Media Employee" },
+  { role:"Performance Analyst", kit:"Ad Manager Employee" },
+  { role:"Campaign Builder",    kit:"GTM Engineer" },
+  { role:"Technical Auditor",   kit:"Web Dev Employee" },
+  { role:"Support Triage",      kit:"Customer Satisfaction Employee" },
+  { role:"Outbound Strategist", kit:"Sales Employee" },
+];
+
+// Snapshot of the ledger on 3 Dec 2026 11:15 (used only if the live Sheet can't be read).
+const SNAPSHOT = [
+  ["Content Writer (Social Media Employee)","soc-calendar-standup","skipped-out-of-window","soc-calendar-standup|2026-11-05|2026-11-05T12:47:20+05:30"],
+  ["Content Writer (Social Media Employee)","soc-intake-and-voice: voice/voice.md","partial","soc-intake-and-voice|2026-11|2026-11-05T12:48:36+05:30"],
+  ["Lead Researcher (SEO/AEO Employee)","seo-intake-and-map: strategy/properties.md (1 property)","partial","seo-intake-and-map|2026-12|2026-12-03T11:05:26+02:00"],
+  ["Lead Researcher (SEO/AEO Employee)","seo-standup: brief-latest.md (2 today, 10 waiting, 2 blocked)","ok","seo-standup|2026-12-03|2026-12-03T11:07:56+02:00"],
+  ["Lead Researcher (SEO/AEO Employee)","seo-calendar-refill: calendar/CALENDAR.md (+6 entries)","ok","seo-calendar-refill|2026-W49|2026-12-03T11:10:54+02:00"],
+  ["Lead Researcher (SEO/AEO Employee)","seo-draft-run: sitemap.xml (1 URL removed, uncommitted)","ok","seo-draft-run|2026-12-03|2026-12-03T11:11:40+02:00"],
+  ["Content Writer (Social Media Employee)","soc-draft-queue: state/soc-draft-queue.json (1)","partial","soc-draft-queue|2026-12-03|2026-12-03T10:59:33+02:00"],
+  ["Content Writer (Social Media Employee)","soc-calendar-standup: brief-latest.md (0 due today, 6 missed, 1 blocked)","ok","soc-calendar-standup|2026-12-03|2026-12-03T11:14:06+02:00"],
+  ["Content Writer (Social Media Employee)","soc-draft-queue: queue/2026-12-03-instagram.md (1 draft)","ok","soc-draft-queue|2026-12-03|2026-12-03T11:15:38+02:00"],
+].map(([agent,task,status,key]) => ({ agent, task, status, key }));
+
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i+1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function normalise(list) {
+  return list.map(r => {
+    const iso = (r.key || "").split("|").pop();
+    const ts = new Date(iso);
+    const s = (r.status || "").toLowerCase();
+    const kind = s === "ok" ? "ok" : s === "partial" ? "warn" : s === "failed" ? "bad" : "skip";
+    const a = AGENTS.find(x => (r.agent || "").startsWith(x.role));
+    return { ...r, ts, kind, role: a ? a.role : r.agent };
+  }).filter(r => !isNaN(r.ts)).sort((a, b) => b.ts - a.ts);
+}
+
+async function loadRows() {
+  try {
+    const res = await fetch(CSV_URL, { cache:"no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const data = parseCSV(await res.text());
+    const head = data.shift().map(h => h.trim().toLowerCase());
+    const col = n => head.findIndex(h => h.startsWith(n));
+    const iA = col("agent"), iT = col("task"), iS = col("output"), iK = col("key");
+    const rows = data.filter(r => r[iK]).map(r => ({ agent:r[iA], task:r[iT], status:r[iS], key:r[iK] }));
+    if (!rows.length) throw new Error("empty");
+    return { rows: normalise(rows), live: true };
+  } catch (e) {
+    return { rows: normalise(SNAPSHOT), live: false };
+  }
+}
+
+const fmt = (d, o) => new Intl.DateTimeFormat("en-GB", { timeZone:TZ, ...o }).format(d);
+const fmtTime = d => fmt(d, { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+const dayKey = d => fmt(d, { year:"numeric", month:"2-digit", day:"2-digit" });
+const ago = d => { const m = Math.round((Date.now() - d) / 60000);
+  if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 48) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const pill = r => `<span class="pill ${r.kind}"><i class="dot ${r.kind}"></i>${esc(r.status)}</span>`;
+const COLORS = { ok:"#3ccf7a", warn:"#f0b429", bad:"#ef5350", skip:"#6b6b73" };
+
+function render({ rows, live }) {
+  const src = document.getElementById("source");
+  src.innerHTML = live ? '<span class="dot ok"></span>Live from Google Sheet' : '<span class="dot warn"></span>Snapshot · 3 Dec 11:15';
+
+  const ok = rows.filter(r => r.kind === "ok").length;
+  document.getElementById("k-runs").textContent = rows.length;
+  document.getElementById("k-ok").textContent = ok;
+  document.getElementById("k-ok-n").textContent = rows.length ? Math.round(ok / rows.length * 100) + "% of all runs" : "";
+  const active = AGENTS.filter(a => rows.some(r => r.role === a.role)).length;
+  document.getElementById("k-active").innerHTML = active + "<small>/ 8</small>";
+  if (rows[0]) {
+    document.getElementById("k-last").textContent = ago(rows[0].ts);
+    document.getElementById("k-last-n").textContent = rows[0].role + " · " + fmtTime(rows[0].ts);
+    document.getElementById("h-sync").textContent = "last row " + fmtTime(rows[0].ts);
+  }
+
+  // Runs per day, stacked by status
+  const days = [];
+  for (let i = 34; i >= 0; i--) days.push(new Date(Date.now() - i * 864e5));
+  const counts = days.map(d => { const k = dayKey(d); const c = { ok:0, warn:0, bad:0, skip:0 };
+    rows.forEach(r => { if (dayKey(r.ts) === k) c[r.kind]++; }); return c; });
+  const max = Math.max(4, ...counts.map(c => c.ok + c.warn + c.bad + c.skip));
+  const W = 700, H = 220, L = 28, B = 24, T = 8, bw = (W - L) / days.length;
+  let svg = "";
+  for (let g = 0; g <= 4; g++) { const v = Math.round(max * g / 4), y = H - B - (H - B - T) * g / 4;
+    svg += `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#26262a"/><text x="0" y="${y + 4}" fill="#5c5c63" font-size="11">${v}</text>`; }
+  counts.forEach((c, i) => { let y = H - B; const x = L + i * bw + bw * 0.18, w = bw * 0.64;
+    ["ok","warn","bad","skip"].forEach(k => { if (!c[k]) return; const h = (H - B - T) * c[k] / max; y -= h;
+      svg += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${COLORS[k]}"><title>${fmt(days[i],{day:"numeric",month:"short"})}: ${c[k]} ${k}</title></rect>`; });
+    if (i % 7 === 0 || i === days.length - 1) svg += `<text x="${i === days.length - 1 ? W : x + w / 2}" y="${H - 6}" fill="#5c5c63" font-size="11" text-anchor="${i === days.length - 1 ? "end" : "middle"}">${fmt(days[i], { day:"numeric", month:"short" })}</text>`; });
+  document.getElementById("c-days").innerHTML = svg;
+
+  // Runs by employee, horizontal stacked
+  const aMax = Math.max(1, ...AGENTS.map(a => rows.filter(r => r.role === a.role).length));
+  let s2 = ""; const rowH = 300 / AGENTS.length, LX = 128, BW = 400 - LX - 24;
+  AGENTS.forEach((a, i) => { const y = i * rowH + rowH * 0.25, h = rowH * 0.5; let x = LX;
+    const mine = rows.filter(r => r.role === a.role);
+    s2 += `<text x="0" y="${y + h * 0.75}" fill="${mine.length ? "#f2f2f3" : "#5c5c63"}" font-size="12">${a.role}</text>`;
+    s2 += `<rect x="${LX}" y="${y}" width="${BW}" height="${h}" rx="4" fill="#1b1b1e"/>`;
+    ["ok","warn","bad","skip"].forEach(k => { const n = mine.filter(r => r.kind === k).length; if (!n) return;
+      const w = BW * n / aMax; s2 += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${COLORS[k]}"><title>${a.role}: ${n} ${k}</title></rect>`; x += w; });
+    s2 += `<text x="${400}" y="${y + h * 0.75}" fill="#8b8b92" font-size="12" text-anchor="end">${mine.length}</text>`; });
+  document.getElementById("c-agents").innerHTML = s2;
+
+  // Employee table
+  document.querySelector("#t-agents tbody").innerHTML = AGENTS.map(a => {
+    const mine = rows.filter(r => r.role === a.role); const last = mine[0];
+    const status = mine.length ? '<span class="pill ok"><i class="dot ok"></i>active</span>' : '<span class="pill skip"><i class="dot"></i>installed · not run yet</span>';
+    return `<tr><td><div class="role">${a.role}</div><div class="kit">${a.kit}</div></td><td>${status}</td><td>${mine.length}</td>
+      <td>${last ? fmtTime(last.ts) : "–"}</td><td class="task">${last ? esc(last.task) : "–"}</td></tr>`; }).join("");
+
+  // Ledger table (filterable)
+  ALL = rows;
+  const fa = document.getElementById("f-agent");
+  if (fa.options.length === 1) AGENTS.forEach(a => fa.add(new Option(a.role, a.role)));
+  renderLedger();
+  document.getElementById("foot").textContent = (live ? "Live data from the AI Agency Ledger (Google Sheet). " : "Sheet unreachable: showing the snapshot from 3 Dec 2026, 11:15. ") +
+    "Updated " + fmt(new Date(), { hour:"2-digit", minute:"2-digit", second:"2-digit" }) + " · refreshes every 60 s.";
+}
+
+let ALL = [];
+function renderLedger() {
+  const a = document.getElementById("f-agent").value, k = document.getElementById("f-status").value;
+  const list = ALL.filter(r => (!a || r.role === a) && (!k || r.kind === k));
+  document.querySelector("#t-ledger tbody").innerHTML = list.length ? list.slice(0, 25).map(r =>
+    `<tr><td style="white-space:nowrap">${fmtTime(r.ts)}</td><td>${esc(r.role)}</td><td class="task" title="${esc(r.task)}">${esc(r.task)}</td><td>${pill(r)}</td></tr>`).join("")
+    : '<tr><td colspan="4" class="kit">No runs match this filter.</td></tr>';
+}
+document.getElementById("f-agent").onchange = renderLedger;
+document.getElementById("f-status").onchange = renderLedger;
+
+const refresh = () => loadRows().then(render);
+refresh(); setInterval(refresh, 60000);
+</script>
+</body>
+</html>
