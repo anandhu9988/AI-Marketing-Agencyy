@@ -36,12 +36,25 @@ const PLANS = [
 ];
 const planById = id => PLANS.find(p => p.id === id);
 
+// Every new client gets their first FREE_MONTHS months free on any plan; billing starts after that.
+const FREE_MONTHS = 2;
+const addMonths = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 10); };
+
 // Clients and their subscriptions. Payment is not connected to a provider yet: status is set by hand.
+// freeUntil and renews (next payment date) are worked out from "since".
 const CLIENTS = [
   { name:"First Commit", handle:"@firstcommit.tips", initials:"FC", about:"Tech tips for beginners",
-    plan:"starter", status:"active", since:"2026-12-03", renews:"2027-01-03" },
-];
-const mrr = () => CLIENTS.filter(c => c.status === "active").reduce((s, c) => s + planById(c.plan).price, 0);
+    plan:"starter", status:"active", since:"2026-12-03" },
+].map(c => {
+  const freeUntil = addMonths(c.since, FREE_MONTHS);
+  let renews = freeUntil;
+  while (new Date(renews + "T12:00:00Z") <= Date.now()) renews = addMonths(renews, 1);
+  return { ...c, freeUntil, renews };
+});
+const onFree = c => Date.now() < new Date(c.freeUntil + "T12:00:00Z");
+// mrr(): what active clients pay now; mrrFull(): what they will pay once every free period has ended
+const mrr = () => CLIENTS.filter(c => c.status === "active" && !onFree(c)).reduce((s, c) => s + planById(c.plan).price, 0);
+const mrrFull = () => CLIENTS.filter(c => c.status === "active").reduce((s, c) => s + planById(c.plan).price, 0);
 const eur = n => "€" + n.toFixed(2);
 
 // Plain-language names for routines a client would recognise.

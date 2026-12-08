@@ -194,7 +194,7 @@
     </section>
 
     <section class="card" id="plans">
-      <h3>Paid plans <span class="muted">billed monthly · cancel any time · prices in EUR</span></h3>
+      <h3>Paid plans <span class="muted">first 2 months free · then billed monthly · cancel any time · prices in EUR</span></h3>
       <div class="grid plans3" id="plan-cards"></div>
     </section>
 
@@ -220,13 +220,16 @@ function renderPlan() {
   const p = planById(ME.plan), idx = PLANS.indexOf(p), next = PLANS[idx + 1];
   const used = PIPE.Drafted + PIPE.Published;
   document.getElementById("k-plan").textContent = p.name;
-  document.getElementById("k-plan-n").textContent = eur(p.price) + " / month · renews " + fmtDate(ME.renews);
+  const free = onFree(ME);
+  document.getElementById("k-plan-n").textContent = free
+    ? "Free until " + fmtDate(ME.freeUntil) + " · then " + eur(p.price) + " / month"
+    : eur(p.price) + " / month · renews " + fmtDate(ME.renews);
 
   // stack of all plans, current plan in front; tapping another plan brings it forward and updates the button
   const up = document.getElementById("upgrade-btn");
   planStack(document.getElementById("plan-stack"), p.id, pl => pl.id === p.id ? {
-      tag: tag(ME.status === "active" ? "ok" : "warn", "your plan · " + ME.status),
-      html: `<div class="muted">Next payment ${fmtDate(ME.renews)}</div>
+      tag: tag(ME.status === "active" ? "ok" : "warn", "your plan · " + (free ? "2 months free" : ME.status)),
+      html: `<div class="muted">${free ? "Free until " + fmtDate(ME.freeUntil) + " · first payment then" : "Next payment " + fmtDate(ME.renews)}</div>
         <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag orange">${used} / ${pl.posts} posts</span></div>`,
     } : {
       tag: `<span class="tag orange">${PLANS.indexOf(pl) > idx ? "upgrade" : "switch"}</span>`,
@@ -244,14 +247,17 @@ function renderPlan() {
     });
 
   document.getElementById("plan-status").innerHTML = tag(ME.status === "active" ? "ok" : "warn", ME.status);
-  document.getElementById("plan-price").innerHTML = `${eur(p.price)}<small>/ month</small>`;
+  document.getElementById("plan-price").innerHTML = free
+    ? `€0.00<small> until ${fmtDate(ME.freeUntil)}, then ${eur(p.price)} / month</small>`
+    : `${eur(p.price)}<small>/ month</small>`;
   document.getElementById("plan-name").textContent = p.name + " plan · " + p.team.length + " AI employees work for you: " + p.team.join(", ");
   document.getElementById("use-n").textContent = used + " of " + p.posts;
   document.getElementById("use-bar").style.width = Math.min(100, used / p.posts * 100) + "%";
   document.getElementById("plan-feat").innerHTML = p.features.map(f => `<li>${esc(f)}</li>`).join("");
   document.getElementById("bill").innerHTML = `
-    <dt>Plan</dt><dd>${p.name}</dd><dt>Price</dt><dd>${eur(p.price)} per month</dd>
-    <dt>Client since</dt><dd>${fmtDate(ME.since)}</dd><dt>Next payment</dt><dd>${fmtDate(ME.renews)}</dd>
+    <dt>Plan</dt><dd>${p.name}</dd><dt>Price</dt><dd>${eur(p.price)} per month (first ${FREE_MONTHS} months free)</dd>
+    <dt>Client since</dt><dd>${fmtDate(ME.since)}</dd><dt>Free months</dt><dd>${fmtDate(ME.since)} – ${fmtDate(ME.freeUntil)}</dd>
+    <dt>${free ? "First payment" : "Next payment"}</dt><dd>${fmtDate(ME.renews)}</dd>
     <dt>Payment method</dt><dd>Invoice</dd><dt>Questions</dt><dd><a href="mailto:${AGENCY_EMAIL}" style="color:var(--orange2)">${AGENCY_EMAIL}</a></dd>`;
 
   document.getElementById("plan-cards").innerHTML = PLANS.map((pl, i) => {
@@ -261,6 +267,7 @@ function renderPlan() {
     return `<div class="pcard ${cur ? "cur" : ""} ${pl.popular ? "pop" : ""}">
       <div class="n">${pl.name}${cur ? tag("ok", "current") : pl.popular ? '<span class="tag orange">most popular</span>' : ""}</div>
       <div class="p">€${pl.price}<small> / month</small></div>
+      <div class="team" style="color:var(--green)">First ${FREE_MONTHS} months free</div>
       <div class="team">${pl.team.length} AI employees · ${pl.posts} posts · ${pl.report.toLowerCase()}</div>
       <ul class="feat">${pl.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>${btn}</div>`;
   }).join("");

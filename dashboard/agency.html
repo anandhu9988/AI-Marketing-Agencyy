@@ -68,8 +68,8 @@
 
         <div class="grid pair">
           <div class="card promo">
-            <h2>Plans from €10 <span>a month</span></h2>
-            <p>Starter, Growth and Pro. Every client gets an AI social media team, and nothing goes out without their approval.</p>
+            <h2>2 months free <span>then from €10 a month</span></h2>
+            <p>Every new client starts with 2 free months on Starter, Growth or Pro. They get an AI social media team, and nothing goes out without their approval.</p>
             <div class="avs" id="promo-avs"></div>
             <a class="btn white" href="../agency/">Open "Work with us" page</a>
           </div>
@@ -95,13 +95,13 @@
     </section>
 
     <section class="card" id="plans">
-      <h3>Subscription plans <span class="muted">prices per client, per month</span></h3>
+      <h3>Subscription plans <span class="muted">prices per client, per month · first 2 months free</span></h3>
       <div class="grid plans3" id="plan-table"></div>
       <div class="scroll"><table>
-        <thead><tr><th>Client</th><th>Plan</th><th>Price</th><th>Status</th><th>Client since</th><th>Next renewal</th></tr></thead>
+        <thead><tr><th>Client</th><th>Plan</th><th>Price</th><th>Status</th><th>Client since</th><th>Free until</th><th>Next payment</th></tr></thead>
         <tbody id="t-clients"></tbody>
       </table></div>
-      <div class="note" style="margin-top:10px">Online payment isn't connected yet. Clients pay by invoice and we set the status here by hand.</div>
+      <div class="note" style="margin-top:10px">Every client's first 2 months are free; the first invoice goes out on the "Free until" date. Online payment isn't connected yet: clients pay by invoice and we set the status here by hand.</div>
     </section>
 
     <section class="card" id="agents">
@@ -146,9 +146,11 @@ let ROWS = [], RANGE = 30;
 document.getElementById("sheet-link").href = SHEET_URL;
 
 function renderPlans() {
-  const total = mrr(), active = CLIENTS.filter(c => c.status === "active");
+  const total = mrr(), active = CLIENTS.filter(c => c.status === "active"), free = active.filter(onFree);
   document.getElementById("k-mrr").textContent = eur(total);
-  document.getElementById("k-mrr-n").textContent = active.length + " active subscription" + (active.length === 1 ? "" : "s");
+  document.getElementById("k-mrr-n").textContent = free.length
+    ? free.length + " of " + active.length + " on free months · " + eur(mrrFull()) + " from " + fmtDate(free.map(c => c.freeUntil).sort().pop())
+    : active.length + " active subscription" + (active.length === 1 ? "" : "s");
   document.getElementById("h-clients").textContent = CLIENTS.length + " client" + (CLIENTS.length === 1 ? "" : "s");
   document.getElementById("promo-avs").innerHTML = CLIENTS.map(c => `<i title="${esc(c.name)}">${esc(c.initials)}</i>`).join("") + '<i class="add">+</i>';
 
@@ -156,26 +158,27 @@ function renderPlans() {
   const count = id => CLIENTS.filter(x => x.plan === id && x.status === "active");
   const lead = PLANS.reduce((b, pl) => count(pl.id).length > count(b.id).length ? pl : b, PLANS[0]);
   planStack(document.getElementById("plan-stack"), lead.id, pl => {
-    const on = count(pl.id);
+    const on = count(pl.id), paying = on.filter(x => !onFree(x));
+    const first = on[0];
     return {
       tag: on.length ? tag("ok", on.length + " client" + (on.length === 1 ? "" : "s")) : tag("skip", "no clients yet"),
-      html: `<div class="muted">${on.length ? esc(on.map(x => x.name).join(", ")) + " · renews " + fmtDate(on[0].renews) : pl.posts + " posts · " + pl.platforms + " platform" + (pl.platforms > 1 ? "s" : "") + " · " + pl.team.length + " AI employees"}</div>
-        <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag orange">${eur(on.length * pl.price)} MRR</span></div>`,
+      html: `<div class="muted">${first ? esc(on.map(x => x.name).join(", ")) + (onFree(first) ? " · free until " + fmtDate(first.freeUntil) : " · renews " + fmtDate(first.renews)) : "2 months free · " + pl.posts + " posts · " + pl.team.length + " AI employees"}</div>
+        <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag orange">${eur(paying.length * pl.price)} MRR</span></div>`,
     };
   });
 
   document.getElementById("plan-table").innerHTML = PLANS.map(pl => {
-    const n = CLIENTS.filter(x => x.plan === pl.id && x.status === "active").length;
+    const on = CLIENTS.filter(x => x.plan === pl.id && x.status === "active"), n = on.length, nf = on.filter(onFree).length;
     return `<div class="pmini ${pl.popular ? "pop" : ""}"><div class="n">${pl.name}${pl.popular ? '<span class="tag orange">popular</span>' : ""}</div>
       <div class="p">€${pl.price}<small> / month</small></div>
-      <div class="c">${pl.posts} posts · ${pl.platforms} platform${pl.platforms > 1 ? "s" : ""} · ${pl.team.length} AI employees</div>
-      <div class="c"><b style="color:var(--text)">${n}</b> client${n === 1 ? "" : "s"} · ${eur(n * pl.price)} / month</div></div>`;
+      <div class="c">First 2 months free · ${pl.posts} posts · ${pl.platforms} platform${pl.platforms > 1 ? "s" : ""} · ${pl.team.length} AI employees</div>
+      <div class="c"><b style="color:var(--text)">${n}</b> client${n === 1 ? "" : "s"}${nf ? " (" + nf + " on free months)" : ""} · ${eur((n - nf) * pl.price)} / month now</div></div>`;
   }).join("");
 
   document.getElementById("t-clients").innerHTML = CLIENTS.map(c => { const p = planById(c.plan);
     return `<tr><td><div class="who"><div class="av" style="background:#f2eee5;color:#191919">${esc(c.initials)}</div><div><div class="role">${esc(c.name)}</div><div class="kit">${esc(c.handle)}</div></div></div></td>
-      <td>${p.name}</td><td>${eur(p.price)} / mo</td><td>${tag(c.status === "active" ? "ok" : "warn", c.status)}</td>
-      <td>${fmtDate(c.since)}</td><td>${fmtDate(c.renews)}</td></tr>`; }).join("");
+      <td>${p.name}</td><td>${eur(p.price)} / mo</td><td>${c.status === "active" && onFree(c) ? tag("ok", "free months") : tag(c.status === "active" ? "ok" : "warn", c.status)}</td>
+      <td>${fmtDate(c.since)}</td><td>${fmtDate(c.freeUntil)}</td><td>${fmtDate(c.renews)}</td></tr>`; }).join("");
 }
 
 function renderChart() {
