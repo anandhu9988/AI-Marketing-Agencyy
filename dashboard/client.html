@@ -256,7 +256,8 @@
       <div class="card">
         <h3>Billing details</h3>
         <dl class="kv" id="bill"></dl>
-        <div class="note" style="margin-top:14px">Pay by card, Apple Pay, Google Pay, PayPal or invoice. Every plan starts with 2 free months.</div>
+        <a class="btn orange" id="pay-btn" href="#checkout" style="margin-top:16px; width:100%">Add card or wallet</a>
+        <div class="note" style="margin-top:10px">Pay by card, Apple Pay, Google Pay, PayPal or invoice. Every plan starts with 2 free months.</div>
       </div>
     </section>
 
@@ -351,7 +352,7 @@ function renderPlan() {
       list.querySelectorAll(".prow[data-id]").forEach(r => r.classList.toggle("sel", r.dataset.id === sel.id));
       up.removeAttribute("aria-disabled"); up.removeAttribute("target"); delete up.dataset.buy;
       if (sel.id === p.id) {
-        if (next) { up.textContent = "Upgrade to " + next.name; up.href = "#plans"; } else { up.textContent = "Top plan"; up.setAttribute("aria-disabled", "true"); }
+        if (next) { up.textContent = "Upgrade to " + next.name; up.href = "#checkout"; up.dataset.buy = next.id; } else { up.textContent = "Top plan"; up.setAttribute("aria-disabled", "true"); }
       } else {
         up.textContent = (PLANS.indexOf(sel) > idx ? "Upgrade to " : "Switch to ") + sel.name;
         up.href = "#checkout"; up.dataset.buy = sel.id;
@@ -359,6 +360,7 @@ function renderPlan() {
     });
   list.querySelectorAll(".prow[data-id]").forEach(r => r.addEventListener("click", () => pick(r.dataset.id)));
 
+  document.getElementById("pay-btn").dataset.buy = p.id;
   document.getElementById("plan-status").innerHTML = tag(ME.status === "active" ? "ok" : "warn", ME.status);
   document.getElementById("plan-price").innerHTML = free
     ? `€0.00<small> until ${fmtDate(ME.freeUntil)}, then ${eur(p.price)} / month</small>`
@@ -441,7 +443,8 @@ renderPlan(); refresh(); setInterval(refresh, 60000); railSpy();
   function open(id) {
     plan = planById(id); if (!plan) return;
     const cur = planById(ME.plan), up = PLANS.indexOf(plan) > PLANS.indexOf(cur);
-    $("co-title").textContent = (up ? "Upgrade to " : "Switch to ") + plan.name;
+    const same = plan.id === cur.id;
+    $("co-title").textContent = same ? "Add a payment method" : (up ? "Upgrade to " : "Switch to ") + plan.name;
     $("co-sum").innerHTML = `
       <div><span>${plan.name} plan · ${plan.team.length} AI employees · ${plan.posts} posts</span><span>${eur(plan.price)} / month</span></div>
       ${free() ? `<div class="muted"><span>Free months</span><span>until ${fmtDate(ME.freeUntil)}</span></div>
@@ -469,7 +472,7 @@ renderPlan(); refresh(); setInterval(refresh, 60000); railSpy();
     const label = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>Processing…`;
     setTimeout(() => {
       btn.disabled = false; btn.innerHTML = label; card.reset();
-      $("co-done-t").textContent = plan.name + " plan requested";
+      $("co-done-t").textContent = plan.id === ME.plan ? "Payment method saved" : plan.name + " plan requested";
       $("co-done-p").textContent = `Paying with ${via}. ` + (free()
         ? `You stay free until ${fmtDate(ME.freeUntil)}, then ${eur(plan.price)} a month. `
         : `${eur(plan.price)} a month from today. `) + "The agency confirms the change by email.";
