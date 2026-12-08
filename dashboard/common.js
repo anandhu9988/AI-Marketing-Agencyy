@@ -157,13 +157,13 @@ function areaChart(el, rows, nDays, unit = "runs") {
   const id = "g" + Math.random().toString(36).slice(2, 8);
   el.innerHTML = `<svg width="${W}" height="${H}">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#f0782f" stop-opacity=".55"/><stop offset=".7" stop-color="#f0782f" stop-opacity=".08"/><stop offset="1" stop-color="#f0782f" stop-opacity="0"/>
+      <stop offset="0" style="stop-color:var(--orange)" stop-opacity=".55"/><stop offset=".7" style="stop-color:var(--orange)" stop-opacity=".08"/><stop offset="1" style="stop-color:var(--orange)" stop-opacity="0"/>
     </linearGradient></defs>
     ${grid}
     <path d="${area}" fill="url(#${id})"/>
-    <path d="${line}" fill="none" stroke="#ffa45c" stroke-width="2"/>
+    <path d="${line}" fill="none" style="stroke:var(--orange2)" stroke-width="2"/>
     <line class="vl" y1="${P.t}" y2="${H - P.b}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 4" opacity="0"/>
-    <circle class="mk" r="6" fill="#fff" stroke="#f0782f" stroke-width="3" opacity="0"/>
+    <circle class="mk" r="6" fill="#fff" style="stroke:var(--orange)" stroke-width="3" opacity="0"/>
     <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
   </svg><div class="tip"></div>`;
   const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), mk = el.querySelector(".mk"), vl = el.querySelector(".vl");
@@ -238,9 +238,9 @@ function bindSeg(el, cb) {
   });
 }
 
-// Highlight the rail icon of the section on screen.
+// Highlight the rail icon (client) or top tab (agency) of the section on screen.
 function railSpy() {
-  const links = [...document.querySelectorAll(".rail a[href^='#']")];
+  const links = [...document.querySelectorAll(".rail a[href^='#'], .topnav a[href^='#']")];
   const secs = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
   const set = () => {
     const tops = secs.map(s => ({ s, top: s.getBoundingClientRect().top }));

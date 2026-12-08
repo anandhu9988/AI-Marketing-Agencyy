@@ -55,6 +55,25 @@
   .btn[aria-disabled="true"] { pointer-events:none; opacity:.7; }
   .connect .big { color:var(--dim); font-size:22px; }
 
+  /* top section: let the left column grow to match the taller right column (no empty gap) */
+  .fill { align-items:stretch; }
+  .fill > .col:first-child { grid-template-rows:auto 1fr; }
+  .fill .pair > .card { display:flex; flex-direction:column; }
+  .fill .pair .bars { flex:1; height:auto; min-height:210px; }
+  @media (max-width:1180px) { .fill > .col:first-child { grid-template-rows:none; } }
+
+  /* compact list of every plan under the card stack, shown during the free months too */
+  .plist { display:grid; gap:6px; margin-top:16px; padding-top:14px; border-top:1px solid var(--line); }
+  .plist .ph { font-size:12px; color:var(--mute); display:flex; justify-content:space-between; margin-bottom:2px; }
+  .prow { display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px; padding:9px 12px; border-radius:12px;
+    background:rgba(255,255,255,.035); border:1px solid var(--line); cursor:pointer; text-align:left; width:100%; transition:.15s; }
+  .prow:hover { background:rgba(255,255,255,.06); }
+  .prow b { font-size:13px; font-weight:600; } .prow span { display:block; font-size:11px; color:var(--mute); }
+  .prow .pp { font-size:14px; font-weight:600; text-align:right; } .prow .pp small { font-size:11px; color:var(--mute); font-weight:400; }
+  .prow.free { background:linear-gradient(150deg, rgba(78,226,143,.16), rgba(78,226,143,.03)); border-color:rgba(78,226,143,.4); cursor:default; }
+  .prow.free .pp { color:var(--green); }
+  .prow.sel { border-color:rgba(240,120,47,.6); background:rgba(240,120,47,.10); }
+
   @media (max-width:1180px) { .three { grid-template-columns:1fr 1fr; } .three > :first-child { grid-row:span 2; } }
   @media (max-width:900px) { .plans3 { grid-template-columns:1fr; } }
   @media (max-width:760px) { .three { grid-template-columns:1fr; } .three > :first-child { grid-row:auto; } }
@@ -94,7 +113,7 @@
       <div class="card kpi"><div class="lbl">Your plan<span class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg></span></div><div class="big" id="k-plan">–</div><div class="note" id="k-plan-n"></div></div>
     </section>
 
-    <section class="grid layout">
+    <section class="grid layout fill">
       <div class="col">
         <div class="card">
           <h3>Work done for you <div class="seg" id="range"><button data-v="7">7 days</button><button data-v="30" class="on">30 days</button><button data-v="90">90 days</button></div></h3>
@@ -123,6 +142,7 @@
           <div class="stack" id="plan-stack"></div>
           <div class="stackhint">Tap a plan at the back to compare it</div>
           <div class="btnrow"><a class="btn dark" href="#plan">Billing</a><a class="btn orange" id="upgrade-btn" href="#plans">Upgrade</a></div>
+          <div class="plist" id="plan-list" aria-label="All plans"></div>
         </div>
         <div class="card" id="activity">
           <h3>What your AI team did <span class="muted" id="act-n"></span></h3>
@@ -227,7 +247,12 @@ function renderPlan() {
 
   // stack of all plans, current plan in front; tapping another plan brings it forward and updates the button
   const up = document.getElementById("upgrade-btn");
-  planStack(document.getElementById("plan-stack"), p.id, pl => pl.id === p.id ? {
+  const list = document.getElementById("plan-list");
+  list.innerHTML = `<div class="ph"><span>All plans</span><span>${free ? "you're on 2 free months" : "billed monthly"}</span></div>` +
+    (free ? `<div class="prow free"><div><b>Free start</b><span>First ${FREE_MONTHS} months on ${p.name} · until ${fmtDate(ME.freeUntil)}</span></div><div class="pp">€0<small> now</small></div></div>` : "") +
+    PLANS.map(pl => `<button class="prow" data-id="${pl.id}"><div><b>${pl.name}</b><span>${pl.id === p.id ? (free ? "your plan from " + fmtDate(ME.freeUntil) : "your plan") : pl.posts + " posts · " + pl.team.length + " AI employees"}</span></div>
+      <div class="pp">€${pl.price}<small> / month</small></div></button>`).join("");
+  const pick = planStack(document.getElementById("plan-stack"), p.id, pl => pl.id === p.id ? {
       tag: tag(ME.status === "active" ? "ok" : "warn", "your plan · " + (free ? "2 months free" : ME.status)),
       html: `<div class="muted">${free ? "Free until " + fmtDate(ME.freeUntil) + " · first payment then" : "Next payment " + fmtDate(ME.renews)}</div>
         <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag orange">${used} / ${pl.posts} posts</span></div>`,
@@ -236,6 +261,7 @@ function renderPlan() {
       html: `<div class="muted">${pl.posts} posts · ${pl.platforms} platform${pl.platforms > 1 ? "s" : ""} · ${pl.team.length} AI employees</div>
         <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag">${pl.report}</span></div>`,
     }, sel => {
+      list.querySelectorAll(".prow[data-id]").forEach(r => r.classList.toggle("sel", r.dataset.id === sel.id));
       up.removeAttribute("aria-disabled"); up.removeAttribute("target");
       if (sel.id === p.id) {
         if (next) { up.textContent = "Upgrade to " + next.name; up.href = "#plans"; } else { up.textContent = "Top plan"; up.setAttribute("aria-disabled", "true"); }
@@ -245,6 +271,7 @@ function renderPlan() {
         if (sel.checkout) up.target = "_blank";
       }
     });
+  list.querySelectorAll(".prow[data-id]").forEach(r => r.addEventListener("click", () => pick(r.dataset.id)));
 
   document.getElementById("plan-status").innerHTML = tag(ME.status === "active" ? "ok" : "warn", ME.status);
   document.getElementById("plan-price").innerHTML = free
@@ -283,7 +310,7 @@ function renderFeed() {
   const list = ROWS.filter(r => !q || ((PLAIN[r.routine] || r.routine) + " " + r.role).toLowerCase().includes(q));
   const STATUS = { ok:"done", warn:"partly done", bad:"failed", skip:"skipped" };
   document.getElementById("act-n").textContent = list.length + " sessions";
-  document.getElementById("feed").innerHTML = list.length ? list.slice(0, 6).map(r => `
+  document.getElementById("feed").innerHTML = list.length ? list.slice(0, 4).map(r => `
     <div class="item"><div class="av">${r.short}</div>
       <div style="min-width:0"><div class="t">${esc(PLAIN[r.routine] || r.routine)}</div><div class="s">${esc(r.role)} · ${fmtTime(r.ts)}</div></div>
       <div class="r ${r.kind}">${STATUS[r.kind]}</div></div>`).join("") : '<div class="dimtxt">Nothing matches your search.</div>';

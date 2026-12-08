@@ -18,36 +18,109 @@
   .pmini .c { color:var(--mute); font-size:12px; margin-top:6px; }
   #t-ledger .task { max-width:240px; }
   @media (max-width:760px) { .plans3 { grid-template-columns:1fr; } }
+
+  /* ===== Agency "operations console" look: cool teal, top tabs, roster and flow (the client dashboard stays warm orange) ===== */
+  body.ops {
+    --bg:#060a0b; --orange:#1fbfb0; --orange2:#5fe3d6; --text:#eaf4f3; --mute:#8ea3a1; --dim:#5d6f6d;
+    background:
+      radial-gradient(900px 600px at 88% -10%, rgba(31,191,176,.18), transparent 60%),
+      radial-gradient(700px 500px at -5% 105%, rgba(80,110,255,.10), transparent 60%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  body.ops .app { grid-template-columns:1fr; }
+  body.ops .logo { background:conic-gradient(from 210deg, #8ff3e8, #1fbfb0, #c9fff9, #8ff3e8); color:#03201d; }
+  body.ops .kpi { overflow:hidden; }
+  body.ops .kpi::before { content:""; position:absolute; left:20px; right:20px; top:0; height:2px; border-radius:0 0 4px 4px; background:linear-gradient(90deg, var(--orange2), transparent); }
+  body.ops .kpi .ico, body.ops .item .av, body.ops .who .av { background:rgba(31,191,176,.13); color:var(--orange2); }
+  body.ops .warm { background:radial-gradient(400px 260px at 50% -10%, rgba(31,191,176,.30), transparent 70%), var(--glass); }
+  body.ops .bar { background:linear-gradient(180deg, rgba(31,191,176,.40), rgba(31,191,176,.06)); border-top-color:rgba(95,227,214,.6); }
+  body.ops .bar.hi { background:linear-gradient(180deg, rgba(255,164,92,.9), rgba(240,120,47,.12)); border-top-color:#ffc08a; box-shadow:0 0 28px rgba(240,120,47,.25); }
+  body.ops .bar.hi .v { background:#ffa45c; color:#2a1200; }
+  body.ops .tag.orange { background:rgba(31,191,176,.16); color:var(--orange2); }
+  body.ops .btn.orange { color:#03201d; box-shadow:0 8px 22px rgba(31,191,176,.28); }
+  body.ops .promo { background:radial-gradient(260px 200px at 95% 100%, rgba(3,18,17,.85), transparent 70%), linear-gradient(155deg, #6fe6da 0%, #14a194 40%, #0b4b46 80%, #061b19 100%); }
+  body.ops .promo .avs i { border-color:#0f7d73; }
+  body.ops .promo .avs i.add { background:#063b37; }
+  body.ops .plancard { background:linear-gradient(150deg, #1f2a2c, #0d1314 70%); }
+  body.ops .plancard.pc-growth { background:linear-gradient(150deg, #0f5a54, #07201e 72%); }
+  body.ops .plancard.pc-pro { background:linear-gradient(150deg, #2c3166, #0f1129 72%); }
+  body.ops select.sel option { background:#0f1615; }
+
+  /* top navigation replaces the client's side rail */
+  .topnav { display:flex; align-items:center; gap:6px; padding:8px; border-radius:20px; background:rgba(10,18,19,.92); border:1px solid var(--line); flex-wrap:wrap; position:sticky; top:12px; z-index:10; backdrop-filter:blur(14px); }
+  .topnav .brand { display:flex; align-items:center; gap:10px; padding:0 16px 0 4px; margin-right:4px; border-right:1px solid var(--line); }
+  .topnav .brand b { display:block; font-size:14px; line-height:1.15; } .topnav .brand span { font-size:11px; color:var(--mute); }
+  .topnav a.tab { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 14px; border-radius:12px; color:var(--mute); font-size:13px; transition:.15s; }
+  .topnav a.tab:hover { color:var(--text); background:rgba(255,255,255,.05); }
+  .topnav a.tab.on { background:linear-gradient(150deg, var(--orange2), var(--orange)); color:#03201d; font-weight:600; box-shadow:0 6px 18px rgba(31,191,176,.3); }
+  .topnav .spacer { flex:1; }
+  .topnav .ext { color:var(--mute); font-size:12px; padding:0 10px; }
+  .topnav .ext:hover { color:var(--text); }
+  .pagehead .search { max-width:340px; }
+
+  /* AI team roster */
+  .roster { grid-template-columns:repeat(8, 1fr); gap:10px; }
+  .agent { padding:14px; border-radius:18px; background:var(--glass); border:1px solid var(--line); min-width:0; position:relative; }
+  .agent.on { border-color:rgba(31,191,176,.45); background:linear-gradient(160deg, rgba(31,191,176,.16), rgba(255,255,255,.02)); }
+  .agent .top { display:flex; justify-content:space-between; align-items:center; }
+  .agent .av { width:36px; height:36px; border-radius:11px; display:grid; place-items:center; font-weight:700; font-size:12px; background:rgba(255,255,255,.06); color:var(--mute); }
+  .agent.on .av { background:var(--orange); color:#03201d; }
+  .agent b { display:block; font-size:13px; font-weight:600; margin-top:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .agent .k { font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .agent .m { font-size:12px; color:var(--mute); margin-top:8px; }
+  .agent.on .m { color:var(--orange2); }
+
+  /* how work flows */
+  .flow { display:grid; grid-template-columns:repeat(5, 1fr); margin-top:20px; }
+  .fstep { position:relative; padding:0 6px; text-align:center; min-width:0; }
+  .fstep .node { width:48px; height:48px; border-radius:15px; margin:0 auto; display:grid; place-items:center; font-weight:700; position:relative; z-index:1;
+    background:#0b1716; color:var(--orange2); border:1px solid rgba(31,191,176,.45); box-shadow:0 0 0 5px rgba(31,191,176,.06); }
+  .fstep:not(:last-child)::after { content:""; position:absolute; top:24px; left:calc(50% + 30px); right:calc(-50% + 30px); height:2px; background:linear-gradient(90deg, rgba(31,191,176,.65), rgba(31,191,176,.15)); }
+  .fstep:not(:last-child)::before { content:""; position:absolute; top:21px; left:calc(50% + 30px); width:8px; height:8px; border-radius:50%; background:var(--orange2); box-shadow:0 0 10px var(--orange2); z-index:1; animation:flow 2.6s linear infinite; }
+  .fstep:nth-child(2)::before { animation-delay:.5s; } .fstep:nth-child(3)::before { animation-delay:1s; } .fstep:nth-child(4)::before { animation-delay:1.5s; }
+  @keyframes flow { from { left:calc(50% + 30px); opacity:0; } 15% { opacity:1; } 85% { opacity:1; } to { left:calc(150% - 38px); opacity:0; } }
+  .fstep b { display:block; margin-top:12px; font-size:13px; font-weight:600; }
+  .fstep > span:not(.tag) { display:block; font-size:12px; color:var(--mute); margin-top:2px; }
+  body.ops .pmini.pop { border-color:rgba(31,191,176,.5); background:linear-gradient(160deg, rgba(31,191,176,.16), rgba(255,255,255,.02)); }
+  .fstep .tag { margin-top:8px; }
+  @media (prefers-reduced-motion:reduce) { .fstep::before { animation:none; display:none; } }
+
+  @media (max-width:1560px) { .topnav .profile > div:not(.av), .topnav .ext { display:none; } .topnav .profile { padding-right:5px; } }
+  @media (max-width:1180px) { .roster { grid-template-columns:repeat(4, 1fr); } .topnav .ext { display:none; } }
+  @media (max-width:760px) {
+    .roster { grid-template-columns:repeat(2, 1fr); }
+    .flow { grid-template-columns:1fr; gap:14px; } .fstep::after, .fstep::before { display:none; }
+    .topnav { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } .topnav::-webkit-scrollbar { display:none; }
+    .topnav .brand span, .topnav .brand b, .topnav .ext { display:none; } .topnav a.tab { white-space:nowrap; } .topnav .brand { padding-right:8px; }
+  }
 </style>
 </head>
-<body>
+<body class="ops">
 <div class="app">
-  <aside class="rail">
-    <div class="logo">AI</div>
-    <a href="#overview" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span class="tt">Overview</span></a>
-    <a href="#plans"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg><span class="tt">Subscriptions</span></a>
-    <a href="#agents"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 5"/></svg><span class="tt">AI employees</span></a>
-    <a href="#ledger"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg><span class="tt">Run ledger</span></a>
-    <a href="#pipeline"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="tt">Pipeline health</span></a>
-    <div class="bottom">
-      <a href="client.html"><svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="tt">Client dashboard</span></a>
-      <a href="../agency/"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg><span class="tt">"Work with us" page</span></a>
-    </div>
-  </aside>
-
   <div class="shell">
-    <header class="topbar">
-      <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search runs, employees, tasks"><span class="kbd">/</span></label>
+    <nav class="topnav" aria-label="Sections">
+      <div class="brand"><div class="logo">AI</div><div><b>AI Marketing Agency</b><span>Operations console</span></div></div>
+      <a class="tab on" href="#overview"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Overview</a>
+      <a class="tab" href="#plans"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Subscriptions</a>
+      <a class="tab" href="#agents"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 5"/></svg>AI employees</a>
+      <a class="tab" href="#ledger"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg>Run ledger</a>
+      <a class="tab" href="#pipeline"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Pipeline</a>
       <div class="spacer"></div>
+      <a class="ext" href="client.html">Client view ↗</a>
+      <a class="ext" href="../agency/">"Work with us" ↗</a>
       <span class="badge" id="source"><i class="dot"></i>Loading ledger…</span>
       <button class="iconbtn" id="reload" title="Refresh now"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-      <div class="profile"><div class="av" style="background:linear-gradient(150deg,#ffa45c,#f0782f);color:#fff">AM</div><div><b>Agency team</b><span>3 members · Riga</span></div></div>
-    </header>
+      <div class="profile"><div class="av" style="background:linear-gradient(150deg,#5fe3d6,#1fbfb0);color:#03201d">AM</div><div><b>Agency team</b><span>3 members · Riga</span></div></div>
+    </nav>
 
     <div class="pagehead" id="overview">
       <div><h1>Operations overview</h1><div class="sub">8 AI employees · <span id="h-clients">1 client</span> · every run logged to the Google Sheet ledger</div></div>
+      <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search runs, employees, tasks"><span class="kbd">/</span></label>
     </div>
+
+    <section class="grid roster" id="roster" aria-label="AI team"></section>
 
     <section class="grid kpis">
       <div class="card kpi"><div class="lbl">Runs logged<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span></div><div class="big" id="k-runs">–</div><div class="note" id="k-runs-n">all time</div></div>
@@ -64,6 +137,11 @@
           <div class="area" id="c-area"></div>
           <div class="statusbar" id="c-strip"></div>
           <div class="legend" id="c-legend"></div>
+        </div>
+
+        <div class="card" id="flow">
+          <h3>How work flows <span class="muted">from an AI run to the morning email</span></h3>
+          <div class="flow" id="flow-steps"></div>
         </div>
 
         <div class="grid pair">
@@ -198,6 +276,26 @@ function render({ rows, live }) {
   document.getElementById("k-ok-n").textContent = rows.length ? Math.round(ok / rows.length * 100) + "% of all runs" : "";
   document.getElementById("k-active").textContent = AGENTS.filter(a => rows.some(r => r.role === a.role)).length;
   if (rows[0]) document.getElementById("h-sync").textContent = "last row " + fmtTime(rows[0].ts);
+
+  // roster: one tile per AI employee, lit up once it has logged a run
+  document.getElementById("roster").innerHTML = AGENTS.map(a => {
+    const mine = rows.filter(r => r.role === a.role), last = mine[0];
+    return `<div class="agent ${mine.length ? "on" : ""}" title="${esc(a.role)} (${esc(a.kit)})">
+      <div class="top"><div class="av">${a.short}</div><i class="dot ${mine.length ? "ok pulse" : ""}"></i></div>
+      <b>${esc(a.role)}</b><div class="k">${esc(a.kit)}</div>
+      <div class="m">${mine.length ? mine.length + " runs · " + fmt(last.ts, { day:"numeric", month:"short" }) : "standing by"}</div></div>`; }).join("");
+
+  // how work flows: the five hops a run takes, with the live state of each
+  const activeN = AGENTS.filter(a => rows.some(r => r.role === a.role)).length;
+  const steps = [
+    ["AI employee runs", activeN + " of 8 active", tag("ok", "running")],
+    ["runlog.jsonl", rows[0] ? "last run " + fmtTime(rows[0].ts) : "no runs yet", tag("ok", "written")],
+    ["Bridge 1 · sync", "sheet-sync.mjs, hourly", tag("warn", "started by hand")],
+    ["Google Sheet", rows.length + " ledger rows", live ? tag("ok", "live") : tag("warn", "snapshot")],
+    ["Brief + dashboards", "email at 08:00", tag("ok", "on")],
+  ];
+  document.getElementById("flow-steps").innerHTML = steps.map(([h, s, t], i) =>
+    `<div class="fstep"><div class="node">${i + 1}</div><b>${h}</b><span>${esc(s)}</span>${t}</div>`).join("");
 
   renderChart();
   statusStrip(document.getElementById("c-strip"), document.getElementById("c-legend"), rows);
