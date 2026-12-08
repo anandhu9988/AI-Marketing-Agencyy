@@ -19,41 +19,64 @@
   #t-ledger .task { max-width:240px; }
   @media (max-width:760px) { .plans3 { grid-template-columns:1fr; } }
 
-  /* ===== Agency "operations console" look: cool teal, top tabs, roster and flow (the client dashboard stays warm orange) ===== */
+  /* ===== Agency "operations console" look: warm gold + rose (the client dashboard is orange), top tabs, roster and flow ===== */
+  @property --spin { syntax:"<angle>"; inherits:false; initial-value:0deg; }
   body.ops {
-    --bg:#060a0b; --orange:#1fbfb0; --orange2:#5fe3d6; --text:#eaf4f3; --mute:#8ea3a1; --dim:#5d6f6d;
+    --bg:#0e0907; --orange:#e9a23b; --orange2:#ffd07e; --rose:#ff7a66; --text:#f8efe4; --mute:#ab9a88; --dim:#716356;
     background:
-      radial-gradient(900px 600px at 88% -10%, rgba(31,191,176,.18), transparent 60%),
-      radial-gradient(700px 500px at -5% 105%, rgba(80,110,255,.10), transparent 60%),
+      radial-gradient(900px 600px at 88% -10%, rgba(233,162,59,.17), transparent 60%),
+      radial-gradient(700px 500px at -5% 105%, rgba(255,122,102,.11), transparent 60%),
       var(--bg);
     background-attachment:fixed;
   }
   body.ops .app { grid-template-columns:1fr; }
-  body.ops .logo { background:conic-gradient(from 210deg, #8ff3e8, #1fbfb0, #c9fff9, #8ff3e8); color:#03201d; }
-  body.ops .kpi { overflow:hidden; }
-  body.ops .kpi::before { content:""; position:absolute; left:20px; right:20px; top:0; height:2px; border-radius:0 0 4px 4px; background:linear-gradient(90deg, var(--orange2), transparent); }
-  body.ops .kpi .ico, body.ops .item .av, body.ops .who .av { background:rgba(31,191,176,.13); color:var(--orange2); }
-  body.ops .warm { background:radial-gradient(400px 260px at 50% -10%, rgba(31,191,176,.30), transparent 70%), var(--glass); }
-  body.ops .bar { background:linear-gradient(180deg, rgba(31,191,176,.40), rgba(31,191,176,.06)); border-top-color:rgba(95,227,214,.6); }
-  body.ops .bar.hi { background:linear-gradient(180deg, rgba(255,164,92,.9), rgba(240,120,47,.12)); border-top-color:#ffc08a; box-shadow:0 0 28px rgba(240,120,47,.25); }
-  body.ops .bar.hi .v { background:#ffa45c; color:#2a1200; }
-  body.ops .tag.orange { background:rgba(31,191,176,.16); color:var(--orange2); }
-  body.ops .btn.orange { color:#03201d; box-shadow:0 8px 22px rgba(31,191,176,.28); }
-  body.ops .promo { background:radial-gradient(260px 200px at 95% 100%, rgba(3,18,17,.85), transparent 70%), linear-gradient(155deg, #6fe6da 0%, #14a194 40%, #0b4b46 80%, #061b19 100%); }
-  body.ops .promo .avs i { border-color:#0f7d73; }
-  body.ops .promo .avs i.add { background:#063b37; }
-  body.ops .plancard { background:linear-gradient(150deg, #1f2a2c, #0d1314 70%); }
-  body.ops .plancard.pc-growth { background:linear-gradient(150deg, #0f5a54, #07201e 72%); }
-  body.ops .plancard.pc-pro { background:linear-gradient(150deg, #2c3166, #0f1129 72%); }
-  body.ops select.sel option { background:#0f1615; }
+  body.ops .logo { background:conic-gradient(from var(--spin), #ffd07e, #e9a23b, #ff7a66, #ffe2b0, #ffd07e); color:#2a1702; animation:logospin 9s linear infinite; }
+  @keyframes logospin { to { --spin:360deg; } }
+  body.ops .kpi { overflow:hidden; transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  body.ops .kpi:hover { transform:translateY(-3px); border-color:rgba(233,162,59,.35); box-shadow:0 14px 34px rgba(0,0,0,.35), 0 0 0 1px rgba(233,162,59,.12); }
+  body.ops .kpi::before { content:""; position:absolute; left:20px; right:20px; top:0; height:2px; border-radius:0 0 4px 4px;
+    background:linear-gradient(90deg, transparent, var(--orange2), var(--rose), transparent); background-size:200% 100%; animation:sheen 3.6s ease-in-out infinite; }
+  @keyframes sheen { 0% { background-position:120% 0; } 100% { background-position:-120% 0; } }
+  body.ops .kpi .ico, body.ops .item .av, body.ops .who .av { background:rgba(233,162,59,.14); color:var(--orange2); }
+  body.ops .warm { background:radial-gradient(400px 260px at 50% -10%, rgba(255,122,102,.26), transparent 70%), var(--glass); }
+  body.ops .bar { background:linear-gradient(180deg, rgba(233,162,59,.42), rgba(233,162,59,.05)); border-top-color:rgba(255,208,126,.6);
+    transform-origin:bottom; animation:grow .9s cubic-bezier(.2,.8,.2,1) both; }
+  body.ops .bar:nth-child(2n) { animation-delay:.08s; } body.ops .bar:nth-child(3n) { animation-delay:.16s; } body.ops .bar:nth-child(5n) { animation-delay:.24s; }
+  @keyframes grow { from { transform:scaleY(0); } }
+  body.ops .bar.hi { background:linear-gradient(180deg, rgba(255,122,102,.92), rgba(255,122,102,.12)); border-top-color:#ffb3a6; box-shadow:0 0 28px rgba(255,122,102,.28); }
+  body.ops .bar.hi .v { background:#ff8c7a; color:#2a0a05; }
+  body.ops .tag.orange { background:rgba(233,162,59,.16); color:var(--orange2); }
+  body.ops .btn.orange { color:#2a1702; box-shadow:0 8px 22px rgba(233,162,59,.28); transition:transform .2s ease, box-shadow .2s ease; }
+  body.ops .btn.orange:hover { transform:translateY(-2px); box-shadow:0 12px 28px rgba(255,122,102,.32); }
+  body.ops .promo { background:radial-gradient(260px 200px at 95% 100%, rgba(30,10,6,.85), transparent 70%), linear-gradient(155deg, #ffd58a 0%, #f0a13f 30%, #e0604f 62%, #5a1d17 86%, #1d0b08 100%);
+    background-size:100% 100%, 160% 160%; animation:drift 14s ease-in-out infinite alternate; }
+  @keyframes drift { from { background-position:0 0, 0% 0%; } to { background-position:0 0, 100% 100%; } }
+  body.ops .promo .avs i { border-color:#b9542f; }
+  body.ops .promo .avs i.add { background:#4a1a12; }
+  body.ops .plancard { background:linear-gradient(150deg, #2c2420, #120d0b 70%); }
+  body.ops .plancard.pc-growth { background:linear-gradient(150deg, #7a4a12, #221306 72%); }
+  body.ops .plancard.pc-pro { background:linear-gradient(150deg, #6e2530, #1f0a0d 72%); }
+  body.ops select.sel option { background:#17100c; }
+
+  /* entrance: sections rise in one after another */
+  body.ops .pagehead, body.ops .shell > .grid > .card, body.ops .shell > .grid > div > .card, body.ops .shell > section > .card { animation:rise .7s cubic-bezier(.2,.8,.2,1) both; }
+  body.ops .kpis .card:nth-child(2) { animation-delay:.06s; } body.ops .kpis .card:nth-child(3) { animation-delay:.12s; } body.ops .kpis .card:nth-child(4) { animation-delay:.18s; }
+  body.ops .layout .card, body.ops .pair .card { animation-delay:.22s; }
+  @keyframes rise { from { opacity:0; transform:translateY(18px); } }
+  body.ops .agent { animation:rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--i, 0) * 60ms); transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  body.ops .agent:hover { transform:translateY(-4px); border-color:rgba(255,208,126,.5); box-shadow:0 14px 30px rgba(0,0,0,.4), 0 0 24px rgba(233,162,59,.14); }
+  body.ops .agent.on .av { animation:breathe 2.8s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { box-shadow:0 0 0 0 rgba(233,162,59,.45); } 50% { box-shadow:0 0 0 6px rgba(233,162,59,0); } }
+  body.ops.seen .agent, body.ops.seen .bar { animation:none; } /* entrance plays on first load only, not on each 60 s refresh */
+  @media (prefers-reduced-motion:reduce) { body.ops *, body.ops *::before { animation:none !important; transition:none !important; } }
 
   /* top navigation replaces the client's side rail */
-  .topnav { display:flex; align-items:center; gap:6px; padding:8px; border-radius:20px; background:rgba(10,18,19,.92); border:1px solid var(--line); flex-wrap:wrap; position:sticky; top:12px; z-index:10; backdrop-filter:blur(14px); }
+  .topnav { display:flex; align-items:center; gap:6px; padding:8px; border-radius:20px; background:rgba(20,13,10,.92); border:1px solid var(--line); flex-wrap:wrap; position:sticky; top:12px; z-index:10; backdrop-filter:blur(14px); }
   .topnav .brand { display:flex; align-items:center; gap:10px; padding:0 16px 0 4px; margin-right:4px; border-right:1px solid var(--line); }
   .topnav .brand b { display:block; font-size:14px; line-height:1.15; } .topnav .brand span { font-size:11px; color:var(--mute); }
   .topnav a.tab { display:inline-flex; align-items:center; gap:8px; height:38px; padding:0 14px; border-radius:12px; color:var(--mute); font-size:13px; transition:.15s; }
   .topnav a.tab:hover { color:var(--text); background:rgba(255,255,255,.05); }
-  .topnav a.tab.on { background:linear-gradient(150deg, var(--orange2), var(--orange)); color:#03201d; font-weight:600; box-shadow:0 6px 18px rgba(31,191,176,.3); }
+  .topnav a.tab.on { background:linear-gradient(150deg, var(--orange2), var(--orange)); color:#2a1702; font-weight:600; box-shadow:0 6px 18px rgba(233,162,59,.3); }
   .topnav .spacer { flex:1; }
   .topnav .ext { color:var(--mute); font-size:12px; padding:0 10px; }
   .topnav .ext:hover { color:var(--text); }
@@ -62,10 +85,10 @@
   /* AI team roster */
   .roster { grid-template-columns:repeat(8, 1fr); gap:10px; }
   .agent { padding:14px; border-radius:18px; background:var(--glass); border:1px solid var(--line); min-width:0; position:relative; }
-  .agent.on { border-color:rgba(31,191,176,.45); background:linear-gradient(160deg, rgba(31,191,176,.16), rgba(255,255,255,.02)); }
+  .agent.on { border-color:rgba(233,162,59,.45); background:linear-gradient(160deg, rgba(233,162,59,.16), rgba(255,255,255,.02)); }
   .agent .top { display:flex; justify-content:space-between; align-items:center; }
   .agent .av { width:36px; height:36px; border-radius:11px; display:grid; place-items:center; font-weight:700; font-size:12px; background:rgba(255,255,255,.06); color:var(--mute); }
-  .agent.on .av { background:var(--orange); color:#03201d; }
+  .agent.on .av { background:var(--orange); color:#2a1702; }
   .agent b { display:block; font-size:13px; font-weight:600; margin-top:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .agent .k { font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .agent .m { font-size:12px; color:var(--mute); margin-top:8px; }
@@ -75,14 +98,14 @@
   .flow { display:grid; grid-template-columns:repeat(5, 1fr); margin-top:20px; }
   .fstep { position:relative; padding:0 6px; text-align:center; min-width:0; }
   .fstep .node { width:48px; height:48px; border-radius:15px; margin:0 auto; display:grid; place-items:center; font-weight:700; position:relative; z-index:1;
-    background:#0b1716; color:var(--orange2); border:1px solid rgba(31,191,176,.45); box-shadow:0 0 0 5px rgba(31,191,176,.06); }
-  .fstep:not(:last-child)::after { content:""; position:absolute; top:24px; left:calc(50% + 30px); right:calc(-50% + 30px); height:2px; background:linear-gradient(90deg, rgba(31,191,176,.65), rgba(31,191,176,.15)); }
+    background:#1a120b; color:var(--orange2); border:1px solid rgba(233,162,59,.45); box-shadow:0 0 0 5px rgba(233,162,59,.06); }
+  .fstep:not(:last-child)::after { content:""; position:absolute; top:24px; left:calc(50% + 30px); right:calc(-50% + 30px); height:2px; background:linear-gradient(90deg, rgba(233,162,59,.65), rgba(233,162,59,.15)); }
   .fstep:not(:last-child)::before { content:""; position:absolute; top:21px; left:calc(50% + 30px); width:8px; height:8px; border-radius:50%; background:var(--orange2); box-shadow:0 0 10px var(--orange2); z-index:1; animation:flow 2.6s linear infinite; }
   .fstep:nth-child(2)::before { animation-delay:.5s; } .fstep:nth-child(3)::before { animation-delay:1s; } .fstep:nth-child(4)::before { animation-delay:1.5s; }
   @keyframes flow { from { left:calc(50% + 30px); opacity:0; } 15% { opacity:1; } 85% { opacity:1; } to { left:calc(150% - 38px); opacity:0; } }
   .fstep b { display:block; margin-top:12px; font-size:13px; font-weight:600; }
   .fstep > span:not(.tag) { display:block; font-size:12px; color:var(--mute); margin-top:2px; }
-  body.ops .pmini.pop { border-color:rgba(31,191,176,.5); background:linear-gradient(160deg, rgba(31,191,176,.16), rgba(255,255,255,.02)); }
+  body.ops .pmini.pop { border-color:rgba(233,162,59,.5); background:linear-gradient(160deg, rgba(233,162,59,.16), rgba(255,255,255,.02)); }
   .fstep .tag { margin-top:8px; }
   @media (prefers-reduced-motion:reduce) { .fstep::before { animation:none; display:none; } }
 
@@ -111,7 +134,7 @@
       <a class="ext" href="../agency/">"Work with us" ↗</a>
       <span class="badge" id="source"><i class="dot"></i>Loading ledger…</span>
       <button class="iconbtn" id="reload" title="Refresh now"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-      <div class="profile"><div class="av" style="background:linear-gradient(150deg,#5fe3d6,#1fbfb0);color:#03201d">AM</div><div><b>Agency team</b><span>3 members · Riga</span></div></div>
+      <div class="profile"><div class="av" style="background:linear-gradient(150deg,#ffd07e,#ff7a66);color:#2a1702">AM</div><div><b>Agency team</b><span>3 members · Riga</span></div></div>
     </nav>
 
     <div class="pagehead" id="overview">
@@ -179,7 +202,7 @@
         <thead><tr><th>Client</th><th>Plan</th><th>Price</th><th>Status</th><th>Client since</th><th>Free until</th><th>Next payment</th></tr></thead>
         <tbody id="t-clients"></tbody>
       </table></div>
-      <div class="note" style="margin-top:10px">Every client's first 2 months are free; the first invoice goes out on the "Free until" date. Online payment isn't connected yet: clients pay by invoice and we set the status here by hand.</div>
+      <div class="note" style="margin-top:10px">Every client's first 2 months are free; the first invoice goes out on the "Free until" date. Clients can choose card, Apple Pay, Google Pay, PayPal or invoice in their dashboard. The checkout is a demo until a Stripe Payment Link is added to each plan, so we still set the status here by hand.</div>
     </section>
 
     <section class="card" id="agents">
@@ -209,7 +232,7 @@
           <li><span><i class="dot ok"></i>Daily brief email</span><span>08:00 every day</span></li>
           <li><span><i class="dot warn"></i>Routine schedules</span><span>started by hand</span></li>
           <li><span><i class="dot warn"></i>Auto-publishing</span><span>held: no channel released</span></li>
-          <li><span><i class="dot warn"></i>Online payments</span><span>not connected</span></li>
+          <li><span><i class="dot warn"></i>Online payments</span><span>demo checkout · Stripe link not added</span></li>
         </ul>
       </div>
     </section>
@@ -278,9 +301,9 @@ function render({ rows, live }) {
   if (rows[0]) document.getElementById("h-sync").textContent = "last row " + fmtTime(rows[0].ts);
 
   // roster: one tile per AI employee, lit up once it has logged a run
-  document.getElementById("roster").innerHTML = AGENTS.map(a => {
+  document.getElementById("roster").innerHTML = AGENTS.map((a, i) => {
     const mine = rows.filter(r => r.role === a.role), last = mine[0];
-    return `<div class="agent ${mine.length ? "on" : ""}" title="${esc(a.role)} (${esc(a.kit)})">
+    return `<div class="agent ${mine.length ? "on" : ""}" style="--i:${i}" title="${esc(a.role)} (${esc(a.kit)})">
       <div class="top"><div class="av">${a.short}</div><i class="dot ${mine.length ? "ok pulse" : ""}"></i></div>
       <b>${esc(a.role)}</b><div class="k">${esc(a.kit)}</div>
       <div class="m">${mine.length ? mine.length + " runs · " + fmt(last.ts, { day:"numeric", month:"short" }) : "standing by"}</div></div>`; }).join("");
@@ -318,6 +341,7 @@ function render({ rows, live }) {
   renderLedger();
   document.getElementById("foot").textContent = (live ? "Live data from the AI Agency Ledger (Google Sheet). " : "Sheet unreachable: showing the snapshot from 3 Dec 2026, 11:15. ") +
     "Updated " + fmt(new Date(), { hour:"2-digit", minute:"2-digit", second:"2-digit" }) + " · refreshes every 60 s.";
+  setTimeout(() => document.body.classList.add("seen"), 1500);
 }
 
 function renderLedger() {

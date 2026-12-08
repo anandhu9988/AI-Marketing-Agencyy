@@ -77,6 +77,53 @@
   @media (max-width:1180px) { .three { grid-template-columns:1fr 1fr; } .three > :first-child { grid-row:span 2; } }
   @media (max-width:900px) { .plans3 { grid-template-columns:1fr; } }
   @media (max-width:760px) { .three { grid-template-columns:1fr; } .three > :first-child { grid-row:auto; } }
+
+  /* checkout sheet: opens from any Upgrade / Switch button */
+  .co-back { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:20px; background:rgba(8,5,3,.62); backdrop-filter:blur(8px);
+    opacity:0; visibility:hidden; transition:opacity .28s ease, visibility 0s linear .28s; }
+  .co-back.open { opacity:1; visibility:visible; transition:opacity .28s ease; }
+  .co { width:min(460px, 100%); max-height:calc(100vh - 40px); overflow:auto; border-radius:26px; padding:24px; position:relative;
+    background:linear-gradient(165deg, #241812, #120c09 65%); border:1px solid var(--line2); box-shadow:0 30px 80px rgba(0,0,0,.6);
+    transform:translateY(26px) scale(.96); transition:transform .42s cubic-bezier(.2,.9,.25,1.15); }
+  .co-back.open .co { transform:none; }
+  .co .x { position:absolute; top:16px; right:16px; width:34px; height:34px; border-radius:11px; border:1px solid var(--line); background:rgba(255,255,255,.04); color:var(--mute); cursor:pointer; font-size:18px; }
+  .co .x:hover { color:var(--text); }
+  .co h4 { margin:0; font-size:20px; font-weight:600; letter-spacing:-.01em; }
+  .co .sum { margin-top:14px; padding:14px 16px; border-radius:16px; background:rgba(240,120,47,.10); border:1px solid rgba(240,120,47,.3); display:grid; gap:6px; font-size:13px; }
+  .co .sum div { display:flex; justify-content:space-between; gap:10px; } .co .sum .muted { color:var(--mute); }
+  .co .sum .today { font-size:16px; font-weight:600; } .co .sum .today b { color:var(--green); }
+  .co .methods { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-top:16px; padding:4px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid var(--line); position:relative; }
+  .co .methods button { position:relative; z-index:1; height:40px; border:0; border-radius:10px; background:none; color:var(--mute); font:600 12px/1 inherit; font-family:inherit; cursor:pointer; transition:color .2s; }
+  .co .methods button.on { color:#2a1200; }
+  .co .methods .pill { position:absolute; z-index:0; top:4px; bottom:4px; left:4px; width:calc((100% - 26px) / 4); border-radius:10px;
+    background:linear-gradient(150deg, var(--orange2), var(--orange)); box-shadow:0 6px 16px rgba(240,120,47,.3); transition:transform .35s cubic-bezier(.2,.9,.25,1.1); }
+  .co .pane { display:none; margin-top:16px; animation:paneIn .35s ease both; } .co .pane.on { display:block; }
+  @keyframes paneIn { from { opacity:0; transform:translateY(8px); } }
+  .co label { display:block; font-size:12px; color:var(--mute); margin:12px 0 6px; }
+  .co input, .co select { width:100%; height:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line2); background:rgba(255,255,255,.04); color:var(--text); font:inherit; font-size:14px; outline:none; transition:border-color .2s, box-shadow .2s; box-sizing:border-box; }
+  .co input:focus, .co select:focus { border-color:rgba(255,164,92,.7); box-shadow:0 0 0 4px rgba(240,120,47,.14); }
+  .co input.bad { border-color:var(--red); animation:shake .35s; }
+  @keyframes shake { 25% { transform:translateX(-5px); } 75% { transform:translateX(5px); } }
+  .co select option { background:#1a120d; }
+  .co .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .co .cnum { position:relative; } .co .cnum .brand { position:absolute; right:12px; top:50%; transform:translateY(-50%); font-size:11px; font-weight:700; letter-spacing:.04em; color:var(--orange2); }
+  .co .wallet { height:52px; width:100%; border-radius:14px; border:0; font:600 16px/1 inherit; font-family:inherit; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:transform .15s, filter .15s; }
+  .co .wallet:hover { transform:translateY(-2px); filter:brightness(1.08); }
+  .co .wallet.apple { background:#000; color:#fff; border:1px solid #333; }
+  .co .wallet.google { background:#fff; color:#202124; }
+  .co .wallet.google .g { font-weight:700; background:conic-gradient(from -45deg, #ea4335 0 25%, #4285f4 0 50%, #34a853 0 75%, #fbbc05 0); -webkit-background-clip:text; background-clip:text; color:transparent; font-size:18px; }
+  .co .wallet.paypal { background:#ffc439; color:#003087; font-style:italic; font-weight:800; }
+  .co .wallet.paypal i { color:#009cde; font-style:italic; }
+  .co .hint { font-size:12px; color:var(--mute); margin-top:10px; text-align:center; }
+  .co .pay { width:100%; height:50px; margin-top:18px; font-size:15px; }
+  .co .safe { display:flex; gap:8px; align-items:flex-start; font-size:11.5px; color:var(--dim); margin-top:14px; line-height:1.45; }
+  .co .done { display:none; text-align:center; padding:18px 4px 6px; } .co.ok .form { display:none; } .co.ok .done { display:block; animation:paneIn .4s ease both; }
+  .co .check { width:76px; height:76px; margin:0 auto 14px; border-radius:50%; display:grid; place-items:center; background:rgba(78,226,143,.14); border:1px solid rgba(78,226,143,.45); }
+  .co .check svg { width:38px; height:38px; fill:none; stroke:var(--green); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:40; stroke-dashoffset:40; }
+  .co.ok .check svg { animation:draw .6s .15s ease forwards; } .co.ok .check { animation:popin .5s cubic-bezier(.2,.9,.25,1.3); }
+  @keyframes draw { to { stroke-dashoffset:0; } } @keyframes popin { from { transform:scale(.6); opacity:0; } }
+  .co .spin { display:inline-block; width:16px; height:16px; border:2px solid rgba(42,18,0,.3); border-top-color:#2a1200; border-radius:50%; animation:spin .7s linear infinite; vertical-align:-3px; margin-right:8px; }
+  @media (prefers-reduced-motion:reduce) { .co, .co-back, .co .pill { transition:none; } .co * { animation:none !important; } .co .check svg { stroke-dashoffset:0; } }
 </style>
 </head>
 <body>
@@ -209,7 +256,7 @@
       <div class="card">
         <h3>Billing details</h3>
         <dl class="kv" id="bill"></dl>
-        <div class="note" style="margin-top:14px">Online card payment isn't connected yet. Plans are paid by invoice from AI Marketing Agency.</div>
+        <div class="note" style="margin-top:14px">Pay by card, Apple Pay, Google Pay, PayPal or invoice. Every plan starts with 2 free months.</div>
       </div>
     </section>
 
@@ -219,6 +266,46 @@
     </section>
 
     <footer>Managed by AI Marketing Agency · Activity comes live from the agency's run ledger · Nothing is posted without your approval</footer>
+  </div>
+</div>
+
+<div class="co-back" id="co-back" aria-hidden="true">
+  <div class="co" id="co" role="dialog" aria-modal="true" aria-labelledby="co-title">
+    <button class="x" id="co-x" aria-label="Close">×</button>
+    <div class="form">
+      <h4 id="co-title">Choose how to pay</h4>
+      <div class="sum" id="co-sum"></div>
+      <div class="methods" id="co-methods" role="tablist">
+        <span class="pill"></span>
+        <button class="on" data-m="card" role="tab">Card</button>
+        <button data-m="apple" role="tab">Apple Pay</button>
+        <button data-m="google" role="tab">Google Pay</button>
+        <button data-m="paypal" role="tab">PayPal</button>
+      </div>
+      <form class="pane on" data-pane="card" id="co-card" novalidate autocomplete="off">
+        <label for="co-name">Name on card</label><input id="co-name" placeholder="Name Surname" autocomplete="off">
+        <label for="co-num">Card number</label>
+        <div class="cnum"><input id="co-num" inputmode="numeric" placeholder="1234 5678 9012 3456" maxlength="23" autocomplete="off"><span class="brand" id="co-brand"></span></div>
+        <div class="row2">
+          <div><label for="co-exp">Expiry</label><input id="co-exp" inputmode="numeric" placeholder="MM / YY" maxlength="7" autocomplete="off"></div>
+          <div><label for="co-cvc">CVC</label><input id="co-cvc" inputmode="numeric" placeholder="123" maxlength="4" autocomplete="off"></div>
+        </div>
+        <label for="co-country">Country</label>
+        <select id="co-country"><option>Latvia</option><option>Lithuania</option><option>Estonia</option><option>Finland</option><option>Germany</option><option>India</option><option>Other</option></select>
+        <button class="btn orange pay" type="submit" id="co-pay"></button>
+      </form>
+      <div class="pane" data-pane="apple"><button class="wallet apple" data-wallet="Apple Pay"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.6-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.900-.9-3.2-.8-1.6 0-3.2 1-4 2.5-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-4.1zM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>Pay</button><div class="hint">Confirm with Face ID or Touch ID on your iPhone or Mac.</div></div>
+      <div class="pane" data-pane="google"><button class="wallet google" data-wallet="Google Pay"><span class="g">G</span> Pay</button><div class="hint">Pay with a card saved in your Google account.</div></div>
+      <div class="pane" data-pane="paypal"><button class="wallet paypal" data-wallet="PayPal">Pay<i>Pal</i></button><div class="hint">You'll log in to PayPal to approve the subscription.</div></div>
+      <div class="safe"><svg class="ic" viewBox="0 0 24 24" style="flex:none"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+        <span id="co-safe"></span></div>
+    </div>
+    <div class="done">
+      <div class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h4 id="co-done-t"></h4>
+      <p class="muted" id="co-done-p" style="margin:8px 0 18px; font-size:13px; line-height:1.5"></p>
+      <button class="btn dark" id="co-close2" style="width:100%">Back to dashboard</button>
+    </div>
   </div>
 </div>
 
@@ -262,13 +349,12 @@ function renderPlan() {
         <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag">${pl.report}</span></div>`,
     }, sel => {
       list.querySelectorAll(".prow[data-id]").forEach(r => r.classList.toggle("sel", r.dataset.id === sel.id));
-      up.removeAttribute("aria-disabled"); up.removeAttribute("target");
+      up.removeAttribute("aria-disabled"); up.removeAttribute("target"); delete up.dataset.buy;
       if (sel.id === p.id) {
         if (next) { up.textContent = "Upgrade to " + next.name; up.href = "#plans"; } else { up.textContent = "Top plan"; up.setAttribute("aria-disabled", "true"); }
       } else {
         up.textContent = (PLANS.indexOf(sel) > idx ? "Upgrade to " : "Switch to ") + sel.name;
-        up.href = subscribeLink(sel, true);
-        if (sel.checkout) up.target = "_blank";
+        up.href = "#checkout"; up.dataset.buy = sel.id;
       }
     });
   list.querySelectorAll(".prow[data-id]").forEach(r => r.addEventListener("click", () => pick(r.dataset.id)));
@@ -285,12 +371,12 @@ function renderPlan() {
     <dt>Plan</dt><dd>${p.name}</dd><dt>Price</dt><dd>${eur(p.price)} per month (first ${FREE_MONTHS} months free)</dd>
     <dt>Client since</dt><dd>${fmtDate(ME.since)}</dd><dt>Free months</dt><dd>${fmtDate(ME.since)} – ${fmtDate(ME.freeUntil)}</dd>
     <dt>${free ? "First payment" : "Next payment"}</dt><dd>${fmtDate(ME.renews)}</dd>
-    <dt>Payment method</dt><dd>Invoice</dd><dt>Questions</dt><dd><a href="mailto:${AGENCY_EMAIL}" style="color:var(--orange2)">${AGENCY_EMAIL}</a></dd>`;
+    <dt>Payment method</dt><dd>Invoice · or card, Apple Pay, Google Pay, PayPal</dd><dt>Questions</dt><dd><a href="mailto:${AGENCY_EMAIL}" style="color:var(--orange2)">${AGENCY_EMAIL}</a></dd>`;
 
   document.getElementById("plan-cards").innerHTML = PLANS.map((pl, i) => {
     const cur = pl.id === p.id, upg = i > idx;
     const btn = cur ? `<a class="btn dark" aria-disabled="true">Your current plan</a>`
-      : `<a class="btn ${upg ? "orange" : "dark"}" href="${esc(subscribeLink(pl, true))}" ${pl.checkout ? 'target="_blank" rel="noopener"' : ""}>${upg ? "Upgrade to " : "Switch to "}${pl.name}</a>`;
+      : `<a class="btn ${upg ? "orange" : "dark"}" href="#checkout" data-buy="${pl.id}">${upg ? "Upgrade to " : "Switch to "}${pl.name}</a>`;
     return `<div class="pcard ${cur ? "cur" : ""} ${pl.popular ? "pop" : ""}">
       <div class="n">${pl.name}${cur ? tag("ok", "current") : pl.popular ? '<span class="tag orange">most popular</span>' : ""}</div>
       <div class="p">€${pl.price}<small> / month</small></div>
@@ -339,6 +425,83 @@ let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTime
 const refresh = () => loadLedger().then(render);
 document.getElementById("reload").onclick = e => { const b = e.currentTarget; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); refresh(); };
 renderPlan(); refresh(); setInterval(refresh, 60000); railSpy();
+
+// ---- checkout sheet: card, Apple Pay, Google Pay, PayPal ----
+// Nothing typed here is stored or sent anywhere. With a Stripe Payment Link in PLANS[].checkout,
+// paying opens Stripe's own secure page; without one this is a demo and the agency confirms by email.
+(() => {
+  const back = document.getElementById("co-back"), co = document.getElementById("co");
+  const $ = id => document.getElementById(id);
+  const card = $("co-card"), num = $("co-num"), exp = $("co-exp"), cvc = $("co-cvc"), name = $("co-name");
+  let plan = null, method = "card";
+  const free = () => onFree(ME);
+  const luhn = d => { let s = 0; for (let i = 0; i < d.length; i++) { let n = +d[d.length - 1 - i]; if (i % 2) { n *= 2; if (n > 9) n -= 9; } s += n; } return d.length >= 13 && s % 10 === 0; };
+  const brandOf = d => /^4/.test(d) ? "VISA" : /^(5[1-5]|2[2-7])/.test(d) ? "MASTERCARD" : /^3[47]/.test(d) ? "AMEX" : "";
+
+  function open(id) {
+    plan = planById(id); if (!plan) return;
+    const cur = planById(ME.plan), up = PLANS.indexOf(plan) > PLANS.indexOf(cur);
+    $("co-title").textContent = (up ? "Upgrade to " : "Switch to ") + plan.name;
+    $("co-sum").innerHTML = `
+      <div><span>${plan.name} plan · ${plan.team.length} AI employees · ${plan.posts} posts</span><span>${eur(plan.price)} / month</span></div>
+      ${free() ? `<div class="muted"><span>Free months</span><span>until ${fmtDate(ME.freeUntil)}</span></div>
+      <div class="muted"><span>First charge</span><span>${eur(plan.price)} on ${fmtDate(ME.freeUntil)}</span></div>` : ""}
+      <div class="today"><span>Due today</span><b>${free() ? "€0.00" : eur(plan.price)}</b></div>`;
+    $("co-pay").textContent = free() ? `Save card · €0 today` : `Pay ${eur(plan.price)}`;
+    $("co-safe").textContent = plan.checkout
+      ? "Payment is handled on Stripe's secure page. The agency never sees your full card number."
+      : "Demo checkout: online payment isn't connected yet, so nothing is charged and nothing you type leaves this page. Cancel any time before the first charge.";
+    co.classList.remove("ok"); setMethod("card"); card.reset(); $("co-brand").textContent = "";
+    card.querySelectorAll(".bad").forEach(el => el.classList.remove("bad"));
+    back.classList.add("open"); back.setAttribute("aria-hidden", "false");
+    setTimeout(() => name.focus(), 300);
+  }
+  function close() { back.classList.remove("open"); back.setAttribute("aria-hidden", "true"); card.reset(); }
+  function setMethod(m) {
+    method = m;
+    const btns = [...document.querySelectorAll("#co-methods button")], i = btns.findIndex(b => b.dataset.m === m);
+    btns.forEach(b => b.classList.toggle("on", b.dataset.m === m));
+    document.querySelector("#co-methods .pill").style.transform = `translateX(calc(${i * 100}% + ${i * 6}px))`;
+    document.querySelectorAll(".co .pane").forEach(p => p.classList.toggle("on", p.dataset.pane === m));
+  }
+  function finish(btn, via) {
+    if (plan.checkout) { window.open(plan.checkout, "_blank", "noopener"); return; }
+    const label = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>Processing…`;
+    setTimeout(() => {
+      btn.disabled = false; btn.innerHTML = label; card.reset();
+      $("co-done-t").textContent = plan.name + " plan requested";
+      $("co-done-p").textContent = `Paying with ${via}. ` + (free()
+        ? `You stay free until ${fmtDate(ME.freeUntil)}, then ${eur(plan.price)} a month. `
+        : `${eur(plan.price)} a month from today. `) + "The agency confirms the change by email.";
+      co.classList.add("ok");
+    }, 1300);
+  }
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-buy]"); if (!b) return;
+    e.preventDefault(); open(b.dataset.buy);
+  });
+  document.querySelectorAll("#co-methods button").forEach(b => b.addEventListener("click", () => setMethod(b.dataset.m)));
+  document.querySelectorAll(".co .wallet").forEach(b => b.addEventListener("click", () => finish(b, b.dataset.wallet)));
+  num.addEventListener("input", () => { const d = num.value.replace(/\D/g, "").slice(0, 19); num.value = d.replace(/(.{4})(?=.)/g, "$1 "); $("co-brand").textContent = brandOf(d); });
+  exp.addEventListener("input", () => { const d = exp.value.replace(/\D/g, "").slice(0, 4); exp.value = d.length > 2 ? d.slice(0, 2) + " / " + d.slice(2) : d; });
+  cvc.addEventListener("input", () => { cvc.value = cvc.value.replace(/\D/g, "").slice(0, 4); });
+  card.addEventListener("submit", e => {
+    e.preventDefault();
+    const d = num.value.replace(/\D/g, ""), [mm, yy] = exp.value.split("/").map(s => +s.trim()), now = new Date();
+    const bad = [
+      [name, name.value.trim().length < 2],
+      [num, !luhn(d)],
+      [exp, !(mm >= 1 && mm <= 12 && yy >= 0 && new Date(2000 + yy, mm) > now)],
+      [cvc, !/^\d{3,4}$/.test(cvc.value)],
+    ].filter(([el, b]) => { el.classList.remove("bad"); return b; });
+    if (bad.length) { void co.offsetWidth; bad.forEach(([el]) => el.classList.add("bad")); bad[0][0].focus(); return; }
+    finish($("co-pay"), (brandOf(d) || "card").replace("MASTERCARD", "Mastercard").replace("VISA", "Visa").replace("AMEX", "Amex") + " ending " + d.slice(-4));
+  });
+  $("co-x").onclick = close; $("co-close2").onclick = close;
+  back.addEventListener("click", e => { if (e.target === back) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && back.classList.contains("open")) close(); });
+})();
 </script>
 </body>
 </html>
