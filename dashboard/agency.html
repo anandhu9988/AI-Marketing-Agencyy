@@ -84,6 +84,7 @@
         <div class="card warm" id="subscriptions">
           <h3>Client plans <a class="chipbtn" href="mailto:?subject=AI%20Marketing%20Agency%20plans&body=Our%20plans%3A%20https%3A%2F%2Fanandhu9988.github.io%2FAI-Marketing-Agencyy%2Fagency%2F">+ Invite client</a></h3>
           <div class="stack" id="plan-stack"></div>
+          <div class="stackhint">Tap a plan at the back to bring it to the front</div>
           <div class="btnrow"><a class="btn dark" href="client.html">Client view</a><a class="btn orange" href="#plans">See all plans</a></div>
         </div>
         <div class="card">
@@ -151,18 +152,17 @@ function renderPlans() {
   document.getElementById("h-clients").textContent = CLIENTS.length + " client" + (CLIENTS.length === 1 ? "" : "s");
   document.getElementById("promo-avs").innerHTML = CLIENTS.map(c => `<i title="${esc(c.name)}">${esc(c.initials)}</i>`).join("") + '<i class="add">+</i>';
 
-  // card stack: other plans behind, the newest client's plan in front
-  const c = CLIENTS[CLIENTS.length - 1], p = planById(c.plan);
-  const others = PLANS.filter(x => x.id !== p.id);
-  document.getElementById("plan-stack").innerHTML = `
-    <div class="ghostcard g1"><span>${others[1].name.toUpperCase()}</span><span>€${others[1].price} / mo</span></div>
-    <div class="ghostcard g2"><span>${others[0].name.toUpperCase()}</span><span>€${others[0].price} / mo</span></div>
-    <div class="plancard">
-      <div class="ptop"><span class="pname">${p.name.toUpperCase()}</span>${tag(c.status === "active" ? "ok" : "warn", c.status)}</div>
-      <div class="chipgfx"></div>
-      <div class="pfoot"><div class="muted">${esc(c.name)} · renews ${fmtDate(c.renews)}</div>
-        <div class="price"><b>${eur(p.price)}<small> / month</small></b><span class="tag orange">${p.posts} posts</span></div></div>
-    </div>`;
+  // card stack of all plans; the plan with the most clients starts in front, tap another to bring it forward
+  const count = id => CLIENTS.filter(x => x.plan === id && x.status === "active");
+  const lead = PLANS.reduce((b, pl) => count(pl.id).length > count(b.id).length ? pl : b, PLANS[0]);
+  planStack(document.getElementById("plan-stack"), lead.id, pl => {
+    const on = count(pl.id);
+    return {
+      tag: on.length ? tag("ok", on.length + " client" + (on.length === 1 ? "" : "s")) : tag("skip", "no clients yet"),
+      html: `<div class="muted">${on.length ? esc(on.map(x => x.name).join(", ")) + " · renews " + fmtDate(on[0].renews) : pl.posts + " posts · " + pl.platforms + " platform" + (pl.platforms > 1 ? "s" : "") + " · " + pl.team.length + " AI employees"}</div>
+        <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag orange">${eur(on.length * pl.price)} MRR</span></div>`,
+    };
+  });
 
   document.getElementById("plan-table").innerHTML = PLANS.map(pl => {
     const n = CLIENTS.filter(x => x.plan === pl.id && x.status === "active").length;

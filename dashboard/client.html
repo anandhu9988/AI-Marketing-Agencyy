@@ -121,6 +121,7 @@
         <div class="card warm">
           <h3>Your plan <a class="chipbtn" href="#plans">Compare plans</a></h3>
           <div class="stack" id="plan-stack"></div>
+          <div class="stackhint">Tap a plan at the back to compare it</div>
           <div class="btnrow"><a class="btn dark" href="#plan">Billing</a><a class="btn orange" id="upgrade-btn" href="#plans">Upgrade</a></div>
         </div>
         <div class="card" id="activity">
@@ -217,22 +218,30 @@ function subscribeLink(p, upgrade) {
 
 function renderPlan() {
   const p = planById(ME.plan), idx = PLANS.indexOf(p), next = PLANS[idx + 1];
-  const others = PLANS.filter(x => x !== p);
   const used = PIPE.Drafted + PIPE.Published;
   document.getElementById("k-plan").textContent = p.name;
   document.getElementById("k-plan-n").textContent = eur(p.price) + " / month · renews " + fmtDate(ME.renews);
 
-  document.getElementById("plan-stack").innerHTML = `
-    <div class="ghostcard g1"><span>${others[1].name.toUpperCase()}</span><span>€${others[1].price} / mo</span></div>
-    <div class="ghostcard g2"><span>${others[0].name.toUpperCase()}</span><span>€${others[0].price} / mo</span></div>
-    <div class="plancard">
-      <div class="ptop"><span class="pname">${p.name.toUpperCase()}</span>${tag(ME.status === "active" ? "ok" : "warn", ME.status)}</div>
-      <div class="chipgfx"></div>
-      <div class="pfoot"><div class="muted">Next payment ${fmtDate(ME.renews)}</div>
-        <div class="price"><b>${eur(p.price)}<small> / month</small></b><span class="tag orange">${used} / ${p.posts} posts</span></div></div>
-    </div>`;
+  // stack of all plans, current plan in front; tapping another plan brings it forward and updates the button
   const up = document.getElementById("upgrade-btn");
-  if (next) { up.textContent = "Upgrade to " + next.name; up.href = "#plans"; } else { up.textContent = "Top plan"; up.setAttribute("aria-disabled", "true"); }
+  planStack(document.getElementById("plan-stack"), p.id, pl => pl.id === p.id ? {
+      tag: tag(ME.status === "active" ? "ok" : "warn", "your plan · " + ME.status),
+      html: `<div class="muted">Next payment ${fmtDate(ME.renews)}</div>
+        <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag orange">${used} / ${pl.posts} posts</span></div>`,
+    } : {
+      tag: `<span class="tag orange">${PLANS.indexOf(pl) > idx ? "upgrade" : "switch"}</span>`,
+      html: `<div class="muted">${pl.posts} posts · ${pl.platforms} platform${pl.platforms > 1 ? "s" : ""} · ${pl.team.length} AI employees</div>
+        <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag">${pl.report}</span></div>`,
+    }, sel => {
+      up.removeAttribute("aria-disabled"); up.removeAttribute("target");
+      if (sel.id === p.id) {
+        if (next) { up.textContent = "Upgrade to " + next.name; up.href = "#plans"; } else { up.textContent = "Top plan"; up.setAttribute("aria-disabled", "true"); }
+      } else {
+        up.textContent = (PLANS.indexOf(sel) > idx ? "Upgrade to " : "Switch to ") + sel.name;
+        up.href = subscribeLink(sel, true);
+        if (sel.checkout) up.target = "_blank";
+      }
+    });
 
   document.getElementById("plan-status").innerHTML = tag(ME.status === "active" ? "ok" : "warn", ME.status);
   document.getElementById("plan-price").innerHTML = `${eur(p.price)}<small>/ month</small>`;
