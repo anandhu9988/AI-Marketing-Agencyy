@@ -76,4 +76,3 @@ The Chief of Staff is read-only by design (it never writes to a Sheet or sends e
 | Live Google Sheet ledger | [AI Agency Ledger (view only)](https://docs.google.com/spreadsheets/d/1KvlmwEq3FcHmQTZHlFi7RhCakF6beVFyRcMva4ihFWc/edit?usp=sharing) | Live |
 | Daily brief email copies | [`docs/emails/`](docs/emails/) | Collecting |
 | Screen recording | _link to be added_ | Pending |
-| Presentation (PPT) | _link to be added_ | Pending |
