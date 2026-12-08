@@ -1,0 +1,214 @@
+// Shared data and helpers for agency.html and client.html.
+
+const SHEET_ID = "1KvlmwEq3FcHmQTZHlFi7RhCakF6beVFyRcMva4ihFWc";
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Ledger`;
+const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?usp=sharing`;
+const AGENCY_EMAIL = "aimarketingagency.riga@gmail.com";
+const TZ = "Europe/Riga";
+
+const AGENTS = [
+  { role:"Project Manager",     kit:"Chief of Staff",                 short:"PM" },
+  { role:"Lead Researcher",     kit:"SEO/AEO Employee",               short:"LR" },
+  { role:"Content Writer",      kit:"Social Media Employee",          short:"CW" },
+  { role:"Performance Analyst", kit:"Ad Manager Employee",            short:"PA" },
+  { role:"Campaign Builder",    kit:"GTM Engineer",                   short:"CB" },
+  { role:"Technical Auditor",   kit:"Web Dev Employee",               short:"TA" },
+  { role:"Support Triage",      kit:"Customer Satisfaction Employee", short:"ST" },
+  { role:"Outbound Strategist", kit:"Sales Employee",                 short:"OS" },
+];
+
+// ---- Subscription plans (prices in EUR per month). Edit here; both dashboards read this. ----
+// checkout: paste a Stripe Payment Link (https://buy.stripe.com/...) to take card payments.
+// While it is empty, the Subscribe button emails the agency to request the plan instead.
+const PLANS = [
+  { id:"starter", name:"Starter", price:10, checkout:"", posts:12, platforms:1, report:"Monthly report",
+    team:["Content Writer", "Project Manager"],
+    features:["1 platform (Instagram)", "12 posts a month, 3 a week", "Brand voice setup", "Content calendar",
+              "Every post waits for your approval", "Monthly activity report"] },
+  { id:"growth", name:"Growth", price:25, checkout:"", posts:24, platforms:2, report:"Weekly report", popular:true,
+    team:["Content Writer", "Lead Researcher", "Support Triage", "Project Manager"],
+    features:["Everything in Starter", "2 platforms (Instagram + LinkedIn)", "24 posts a month",
+              "Keyword and trend research", "Reply drafts for comments and DMs", "Weekly activity report"] },
+  { id:"pro", name:"Pro", price:49, checkout:"", posts:40, platforms:4, report:"Daily email brief",
+    team:["Content Writer", "Lead Researcher", "Support Triage", "Performance Analyst", "Campaign Builder", "Technical Auditor", "Project Manager"],
+    features:["Everything in Growth", "Up to 4 platforms", "40 posts a month", "Ad and engagement review every week",
+              "Campaign plan and launch steps", "Website and landing page audit", "Daily email brief"] },
+];
+const planById = id => PLANS.find(p => p.id === id);
+
+// Clients and their subscriptions. Payment is not connected to a provider yet: status is set by hand.
+const CLIENTS = [
+  { name:"First Commit", handle:"@firstcommit.tips", initials:"FC", about:"Tech tips for beginners",
+    plan:"starter", status:"active", since:"2026-12-03", renews:"2027-01-03" },
+];
+const mrr = () => CLIENTS.filter(c => c.status === "active").reduce((s, c) => s + planById(c.plan).price, 0);
+const eur = n => "€" + n.toFixed(2);
+
+// Plain-language names for routines a client would recognise.
+const PLAIN = {
+  "soc-draft-queue":"Drafted Instagram posts",
+  "soc-calendar-standup":"Checked the posting calendar",
+  "soc-intake-and-voice":"Learned your brand voice",
+  "seo-intake-and-map":"Mapped your website and topics",
+  "seo-standup":"Planned today's research",
+  "seo-calendar-refill":"Filled the content calendar",
+  "seo-draft-run":"Checked your site for search engines",
+};
+
+// Snapshot of the ledger on 3 Dec 2026 11:15 (used only if the live Sheet can't be read).
+const SNAPSHOT = [
+  ["Content Writer (Social Media Employee)","soc-calendar-standup","skipped-out-of-window","soc-calendar-standup|2026-11-05|2026-11-05T12:47:20+05:30"],
+  ["Content Writer (Social Media Employee)","soc-intake-and-voice: voice/voice.md","partial","soc-intake-and-voice|2026-11|2026-11-05T12:48:36+05:30"],
+  ["Lead Researcher (SEO/AEO Employee)","seo-intake-and-map: strategy/properties.md (1 property)","partial","seo-intake-and-map|2026-12|2026-12-03T11:05:26+02:00"],
+  ["Lead Researcher (SEO/AEO Employee)","seo-standup: brief-latest.md (2 today, 10 waiting, 2 blocked)","ok","seo-standup|2026-12-03|2026-12-03T11:07:56+02:00"],
+  ["Lead Researcher (SEO/AEO Employee)","seo-calendar-refill: calendar/CALENDAR.md (+6 entries)","ok","seo-calendar-refill|2026-W49|2026-12-03T11:10:54+02:00"],
+  ["Lead Researcher (SEO/AEO Employee)","seo-draft-run: sitemap.xml (1 URL removed, uncommitted)","ok","seo-draft-run|2026-12-03|2026-12-03T11:11:40+02:00"],
+  ["Content Writer (Social Media Employee)","soc-draft-queue: state/soc-draft-queue.json (1)","partial","soc-draft-queue|2026-12-03|2026-12-03T10:59:33+02:00"],
+  ["Content Writer (Social Media Employee)","soc-calendar-standup: brief-latest.md (0 due today, 6 missed, 1 blocked)","ok","soc-calendar-standup|2026-12-03|2026-12-03T11:14:06+02:00"],
+  ["Content Writer (Social Media Employee)","soc-draft-queue: queue/2026-12-03-instagram.md (1 draft)","ok","soc-draft-queue|2026-12-03|2026-12-03T11:15:38+02:00"],
+].map(([agent, task, status, key]) => ({ agent, task, status, key }));
+
+function parseCSV(text) {
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i+1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function normalise(list) {
+  return list.map(r => {
+    const parts = (r.key || "").split("|");
+    const ts = new Date(parts.pop());
+    const s = (r.status || "").toLowerCase();
+    const kind = s === "ok" ? "ok" : s === "partial" ? "warn" : s === "failed" ? "bad" : "skip";
+    const a = AGENTS.find(x => (r.agent || "").startsWith(x.role));
+    return { ...r, ts, kind, role: a ? a.role : r.agent, short: a ? a.short : "AI", routine: parts[0] };
+  }).filter(r => !isNaN(r.ts)).sort((a, b) => b.ts - a.ts);
+}
+
+async function loadLedger() {
+  try {
+    const res = await fetch(CSV_URL, { cache:"no-store" });
+    if (!res.ok) throw new Error(res.status);
+    const data = parseCSV(await res.text());
+    const head = data.shift().map(h => h.trim().toLowerCase());
+    const col = n => head.findIndex(h => h.startsWith(n));
+    const iA = col("agent"), iT = col("task"), iS = col("output"), iK = col("key");
+    const rows = data.filter(r => r[iK]).map(r => ({ agent:r[iA], task:r[iT], status:r[iS], key:r[iK] }));
+    if (!rows.length) throw new Error("empty");
+    return { rows: normalise(rows), live: true };
+  } catch (e) {
+    return { rows: normalise(SNAPSHOT), live: false };
+  }
+}
+
+const fmt = (d, o) => new Intl.DateTimeFormat("en-GB", { timeZone:TZ, ...o }).format(d);
+const fmtTime = d => fmt(d, { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+const fmtDate = d => fmt(new Date(d), { day:"numeric", month:"short", year:"numeric" });
+const dayKey = d => fmt(d, { year:"numeric", month:"2-digit", day:"2-digit" });
+const ago = d => { const m = Math.round((Date.now() - d) / 60000);
+  if (m < 60) return m + " min ago"; const h = Math.round(m / 60); if (h < 48) return h + " h ago"; return Math.round(h / 24) + " days ago"; };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const COLORS = { ok:"#4ee28f", warn:"#f5b942", bad:"#ff6b5e", skip:"#6f655d" };
+const LABEL = { ok:"ok", warn:"partial", bad:"failed", skip:"skipped" };
+const tag = (kind, text) => `<span class="tag ${kind}"><i class="dot ${kind}"></i>${esc(text)}</span>`;
+
+// Running total of runs per day, drawn as a smooth orange area with a hover tooltip.
+function areaChart(el, rows, nDays, unit = "runs") {
+  const W = Math.max(260, el.clientWidth), H = +(el.dataset.h || 230);
+  const P = { l:4, r:40, t:14, b:26 };
+  const days = []; for (let i = nDays - 1; i >= 0; i--) days.push(new Date(Date.now() - i * 864e5));
+  const keys = days.map(dayKey);
+  let total = rows.filter(r => r.ts < days[0] && !keys.includes(dayKey(r.ts))).length;
+  const pts = days.map((d, i) => { const n = rows.filter(r => dayKey(r.ts) === keys[i]).length; total += n; return { d, n, total }; });
+  const top = Math.max(4, Math.ceil(Math.max(...pts.map(p => p.total)) * 1.2 / 4) * 4);
+  const x = i => P.l + (W - P.l - P.r) * i / (pts.length - 1);
+  const y = v => P.t + (H - P.t - P.b) * (1 - v / top);
+  let line = `M${x(0)},${y(pts[0].total)}`;
+  for (let i = 1; i < pts.length; i++) { const mx = (x(i - 1) + x(i)) / 2; line += ` C${mx},${y(pts[i-1].total)} ${mx},${y(pts[i].total)} ${x(i)},${y(pts[i].total)}`; }
+  const area = `${line} L${x(pts.length - 1)},${H - P.b} L${x(0)},${H - P.b} Z`;
+  let grid = "";
+  for (let g = 0; g <= 4; g++) { const v = top * g / 4, yy = y(v);
+    grid += `<line x1="${P.l}" x2="${W - P.r + 6}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.06)" stroke-dasharray="${g ? "3 5" : ""}"/>
+             <text x="${W}" y="${yy + 4}" fill="#6f655d" font-size="11" text-anchor="end">${v}</text>`; }
+  const ticks = Math.min(6, pts.length);
+  for (let t = 0; t < ticks; t++) { const i = Math.round(t * (pts.length - 1) / (ticks - 1));
+    grid += `<text x="${x(i)}" y="${H - 6}" fill="#6f655d" font-size="11" text-anchor="${t === 0 ? "start" : t === ticks - 1 ? "end" : "middle"}">${fmt(pts[i].d, { day:"numeric", month:"short" })}</text>`; }
+  const id = "g" + Math.random().toString(36).slice(2, 8);
+  el.innerHTML = `<svg width="${W}" height="${H}">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0782f" stop-opacity=".55"/><stop offset=".7" stop-color="#f0782f" stop-opacity=".08"/><stop offset="1" stop-color="#f0782f" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${grid}
+    <path d="${area}" fill="url(#${id})"/>
+    <path d="${line}" fill="none" stroke="#ffa45c" stroke-width="2"/>
+    <line class="vl" y1="${P.t}" y2="${H - P.b}" stroke="rgba(255,255,255,.25)" stroke-dasharray="3 4" opacity="0"/>
+    <circle class="mk" r="6" fill="#fff" stroke="#f0782f" stroke-width="3" opacity="0"/>
+    <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
+  </svg><div class="tip"></div>`;
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), mk = el.querySelector(".mk"), vl = el.querySelector(".vl");
+  const show = i => {
+    const p = pts[i], cx = x(i), cy = y(p.total);
+    mk.setAttribute("cx", cx); mk.setAttribute("cy", cy); mk.setAttribute("opacity", 1);
+    vl.setAttribute("x1", cx); vl.setAttribute("x2", cx); vl.setAttribute("opacity", 1);
+    tip.innerHTML = `<span>${fmt(p.d, { day:"2-digit", month:"short", year:"numeric" })}</span><b>${p.total} ${unit} total</b><span>${p.n ? "+" + p.n + " that day" : "no runs that day"}</span>`;
+    tip.style.left = Math.min(W - 70, Math.max(70, cx)) + "px"; tip.style.top = (cy - 14) + "px"; tip.style.opacity = 1;
+  };
+  svg.addEventListener("pointermove", e => {
+    const bx = e.clientX - svg.getBoundingClientRect().left;
+    show(Math.max(0, Math.min(pts.length - 1, Math.round((bx - P.l) / ((W - P.l - P.r) / (pts.length - 1))))));
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.opacity = 0; mk.setAttribute("opacity", 0); vl.setAttribute("opacity", 0); });
+  return pts;
+}
+
+// Coloured status strip under the chart (the green/grey timeline in the reference).
+function statusStrip(el, legendEl, rows) {
+  const c = { ok:0, warn:0, bad:0, skip:0 }; rows.forEach(r => c[r.kind]++);
+  el.innerHTML = Object.keys(c).filter(k => c[k]).map(k => `<i style="flex:${c[k]};background:${COLORS[k]}"></i>`).join("") || '<i style="flex:1;background:#2a221c"></i>';
+  legendEl.innerHTML = Object.keys(c).map(k => `<span><i class="dot ${k}"></i>${LABEL[k]} <b>${c[k]}</b></span>`).join("");
+}
+
+// Vertical bars; the tallest bar is highlighted green.
+function barChart(el, items) {
+  const max = Math.max(1, ...items.map(i => i.value));
+  const hi = items.reduce((b, i, n) => i.value > items[b].value ? n : b, 0);
+  el.innerHTML = items.map((it, n) => `<div class="bcol" title="${esc(it.title || it.label)}: ${it.value}">
+    <div class="btrack"><div class="bar ${n === hi && it.value ? "hi" : ""}" style="height:${Math.max(3, it.value / max * 100)}%"><span class="v">${it.value}</span></div></div>
+    <div class="lbl">${esc(it.label)}</div></div>`).join("");
+}
+
+// Range buttons ("7 days / 30 days / 90 days").
+function bindSeg(el, cb) {
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); cb(+b.dataset.v);
+  });
+}
+
+// Highlight the rail icon of the section on screen.
+function railSpy() {
+  const links = [...document.querySelectorAll(".rail a[href^='#']")];
+  const secs = links.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const set = () => {
+    const tops = secs.map(s => ({ s, top: s.getBoundingClientRect().top }));
+    let cur = secs[0];
+    if (window.scrollY > 40) {
+      const passed = tops.filter(t => t.top < 140).sort((a, b) => b.top - a.top);
+      if (passed.length) cur = passed[0].s;
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = tops.sort((a, b) => b.top - a.top)[0].s;
+    }
+    links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + cur.id));
+  };
+  window.addEventListener("scroll", set, { passive:true }); set();
+}
+
+function sourceBadge(el, live) {
+  el.innerHTML = live ? '<i class="dot ok pulse"></i>Live from Google Sheet' : '<i class="dot warn"></i>Snapshot · 3 Dec 11:15';
+}
