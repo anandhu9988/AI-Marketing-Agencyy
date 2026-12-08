@@ -148,16 +148,28 @@ select.sel option { background:#1d1712; }
 /* ---------- plan "cards" stack (My cards in the reference) ---------- */
 .warm { background:
   radial-gradient(400px 260px at 50% -10%, rgba(240,120,47,.35), transparent 70%), var(--glass); }
-.stack { position:relative; margin-top:18px; padding-top:46px; }
-.ghostcard { position:absolute; left:0; right:0; height:60px; border-radius:16px; display:flex; justify-content:space-between; align-items:flex-start;
-  padding:10px 16px; font-size:11px; color:rgba(255,255,255,.55); border:1px solid var(--line2); }
-.ghostcard.g1 { top:0; margin:0 26px; background:rgba(120,60,25,.45); }
-.ghostcard.g2 { top:22px; margin:0 13px; background:rgba(90,45,20,.7); }
-.plancard { position:relative; border-radius:20px; padding:20px; min-height:190px; display:flex; flex-direction:column; overflow:hidden;
-  background:linear-gradient(150deg, #2b211b, #16110d 70%); border:1px solid var(--line2); box-shadow:0 18px 40px rgba(0,0,0,.45); }
+/* All plans sit in one stack. Tapping a card brings it to the front and pushes the others back. */
+.stack { position:relative; margin-top:18px; height:262px; }
+.plancard { position:absolute; left:0; right:0; top:0; height:196px; border-radius:20px; padding:11px 20px 18px; display:flex; flex-direction:column; overflow:hidden;
+  background:linear-gradient(150deg, #2b211b, #16110d 70%); border:1px solid var(--line2); box-shadow:0 18px 40px rgba(0,0,0,.45);
+  cursor:pointer; outline:none; transform-origin:50% 0;
+  transition:transform .6s cubic-bezier(.2,.9,.25,1.15), filter .45s, box-shadow .45s; }
+.plancard.pc-growth { background:linear-gradient(150deg, #6a3313, #24140b 72%); }
+.plancard.pc-pro { background:linear-gradient(150deg, #24412f, #0f1a13 72%); }
+.plancard[data-rank="0"] { transform:translateY(66px) scale(1); z-index:3; cursor:default; }
+.plancard[data-rank="1"] { transform:translateY(33px) scale(.95); z-index:2; filter:brightness(.78) saturate(.85); box-shadow:0 8px 20px rgba(0,0,0,.35); }
+.plancard[data-rank="2"] { transform:translateY(0) scale(.9); z-index:1; filter:brightness(.62) saturate(.75); box-shadow:0 6px 14px rgba(0,0,0,.3); }
+.plancard[data-rank="1"]:hover, .plancard[data-rank="1"]:focus-visible { transform:translateY(25px) scale(.96); filter:brightness(.95); }
+.plancard[data-rank="2"]:hover, .plancard[data-rank="2"]:focus-visible { transform:translateY(-8px) scale(.91); filter:brightness(.85); }
+.plancard[data-rank="0"].pop { animation:pop .6s cubic-bezier(.2,.9,.25,1.2); }
+@keyframes pop { 0% { transform:translateY(10px) scale(.9); } 55% { transform:translateY(76px) scale(1.03); } 100% { transform:translateY(66px) scale(1); } }
+.plancard .pfoot, .plancard .chipgfx { transition:opacity .35s; }
+.plancard:not([data-rank="0"]) .pfoot, .plancard:not([data-rank="0"]) .chipgfx { opacity:0; }
+.stackhint { text-align:center; font-size:11px; color:var(--dim); margin-top:8px; }
+@media (prefers-reduced-motion:reduce) { .plancard { transition:none; } .plancard.pop { animation:none; } }
 .plancard::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(120deg, rgba(255,255,255,.018) 0 2px, transparent 2px 9px); pointer-events:none; }
 .plancard .ptop { display:flex; justify-content:space-between; align-items:center; position:relative; }
-.plancard .pname { font-weight:800; font-style:italic; letter-spacing:.06em; font-size:17px; }
+.plancard .pname { font-weight:800; font-style:italic; letter-spacing:.06em; font-size:16px; }
 .plancard .chipgfx { width:42px; height:32px; border-radius:7px; background:linear-gradient(135deg,#e9e2d8,#a79f94); position:relative; margin-top:16px; align-self:flex-end; }
 .plancard .chipgfx::before { content:""; position:absolute; inset:7px 10px; border:1.5px solid rgba(60,50,40,.45); border-radius:4px; }
 .plancard .pfoot { margin-top:auto; position:relative; }

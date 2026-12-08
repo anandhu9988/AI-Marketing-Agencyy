@@ -185,6 +185,39 @@ function barChart(el, items) {
     <div class="lbl">${esc(it.label)}</div></div>`).join("");
 }
 
+// Stack of all plan cards. Tap (or Enter) a card at the back to bring it to the front.
+// info(plan) returns { tag, html } for the card; onSelect(plan) runs whenever the front card changes.
+function planStack(el, current, info, onSelect) {
+  let order = [current, ...PLANS.map(p => p.id).filter(id => id !== current)];
+  el.innerHTML = PLANS.map(p => `<div class="plancard pc-${p.id}" data-id="${p.id}" tabindex="0" role="button" aria-label="Show the ${p.name} plan">
+      <div class="ptop"><span class="pname">${p.name.toUpperCase()}</span><span class="ptag"></span></div>
+      <div class="chipgfx"></div><div class="pfoot"></div></div>`).join("");
+  const cards = [...el.querySelectorAll(".plancard")];
+  const paint = () => {
+    cards.forEach(c => {
+      const rank = order.indexOf(c.dataset.id), p = planById(c.dataset.id), f = info(p);
+      c.dataset.rank = rank;
+      c.setAttribute("aria-pressed", rank === 0);
+      c.querySelector(".ptag").innerHTML = f.tag;
+      c.querySelector(".pfoot").innerHTML = f.html;
+    });
+    if (onSelect) onSelect(planById(order[0]));
+  };
+  const pick = id => {
+    if (order[0] === id) return;
+    order = [id, ...order.filter(x => x !== id)];
+    paint();
+    const front = cards.find(c => c.dataset.id === id);
+    front.classList.remove("pop"); void front.offsetWidth; front.classList.add("pop");
+  };
+  cards.forEach(c => {
+    c.addEventListener("click", () => pick(c.dataset.id));
+    c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(c.dataset.id); } });
+  });
+  paint();
+  return pick;
+}
+
 // Range buttons ("7 days / 30 days / 90 days").
 function bindSeg(el, cb) {
   el.querySelectorAll("button").forEach(b => b.onclick = () => {
