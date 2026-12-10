@@ -6,35 +6,51 @@ const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit?usp=s
 const AGENCY_EMAIL = "aimarketingagency.riga@gmail.com";
 const TZ = "Europe/Riga";
 
+// The 8 AI employees, numbered and grouped the way the professor's sheet lists them (10 Dec 2026).
+// kit = the ai-employees package that does the work. Ledger rows are matched by kit, so rows logged
+// under the old role names (e.g. "Content Writer (Social Media Employee)") still land on the right person.
 const AGENTS = [
-  { role:"Project Manager",     kit:"Chief of Staff",                 short:"PM" },
-  { role:"Lead Researcher",     kit:"SEO/AEO Employee",               short:"LR" },
-  { role:"Content Writer",      kit:"Social Media Employee",          short:"CW" },
-  { role:"Performance Analyst", kit:"Ad Manager Employee",            short:"PA" },
-  { role:"Campaign Builder",    kit:"GTM Engineer",                   short:"CB" },
-  { role:"Technical Auditor",   kit:"Web Dev Employee",               short:"TA" },
-  { role:"Support Triage",      kit:"Customer Satisfaction Employee", short:"ST" },
-  { role:"Outbound Strategist", kit:"Sales Employee",                 short:"OS" },
+  { n:1, team:"Sales",                 role:"Lead Generator",                 kit:"Sales Employee",                 short:"LG",
+    does:"Finds brands that need marketing and adds them as leads (target: 1,000 leads)" },
+  { n:2, team:"Sales",                 role:"Lead Closer",                    kit:"GTM Engineer",                   short:"LC",
+    does:"Prepares the proposal, sends it and follows up until the lead becomes a client" },
+  { n:3, team:"Client delivery",       role:"Project Manager",                kit:"Chief of Staff",                 short:"PM",
+    does:"The client's contact person: answers the client chat and checks every run" },
+  { n:4, team:"Client delivery",       role:"Client Support",                 kit:"Customer Satisfaction Employee", short:"CS",
+    does:"Sorts comments, DMs and emails and drafts replies" },
+  { n:5, team:"Strategy",              role:"Brand & Content Strategist",     kit:"SEO/AEO Employee",               short:"BS",
+    does:"Researches audiences, competitors and market trends to shape campaign direction and messaging" },
+  { n:6, team:"Creative & Production", role:"Creative Director & Copywriter", kit:"Social Media Employee",          short:"CD",
+    does:"Guides the visual and conceptual direction; writes headlines, ad copy, scripts and captions" },
+  { n:7, team:"Creative & Production", role:"Designer & Video Producer",      kit:"Web Dev Employee",               short:"DV",
+    does:"Creates images, posters, reels, ad layouts, web interfaces and brand materials" },
+  { n:8, team:"Analytics",             role:"Performance Analyst",            kit:"Ad Manager Employee",            short:"PA",
+    does:"Reads ad and engagement numbers and suggests what to change" },
 ];
+const agentByRole = role => AGENTS.find(a => a.role === role);
+// Roles that work on a client's brand (the two sales roles work for the agency itself).
+const DELIVERY_ROLES = AGENTS.filter(a => a.team !== "Sales").map(a => a.role);
 
 // ---- Subscription plans (prices in EUR per month). Edit here; both dashboards read this. ----
+// Plan 1 / 2 / 3 as set by the professor: images or posters plus Instagram reels each month; Plan 3 adds text content.
 // checkout: paste a Stripe Payment Link (https://buy.stripe.com/...) to take card payments.
-// While it is empty, the Subscribe button emails the agency to request the plan instead.
+// While it is empty, the checkout is a demo and the agency confirms the plan by email.
 const PLANS = [
-  { id:"starter", name:"Starter", price:10, checkout:"", posts:12, platforms:1, report:"Monthly report",
-    team:["Content Writer", "Project Manager"],
-    features:["1 platform (Instagram)", "12 posts a month, 3 a week", "Brand voice setup", "Content calendar",
-              "Every post waits for your approval", "Monthly activity report"] },
-  { id:"growth", name:"Growth", price:25, checkout:"", posts:24, platforms:2, report:"Weekly report", popular:true,
-    team:["Content Writer", "Lead Researcher", "Support Triage", "Project Manager"],
-    features:["Everything in Starter", "2 platforms (Instagram + LinkedIn)", "24 posts a month",
-              "Keyword and trend research", "Reply drafts for comments and DMs", "Weekly activity report"] },
-  { id:"pro", name:"Pro", price:49, checkout:"", posts:40, platforms:4, report:"Daily email brief",
-    team:["Content Writer", "Lead Researcher", "Support Triage", "Performance Analyst", "Campaign Builder", "Technical Auditor", "Project Manager"],
-    features:["Everything in Growth", "Up to 4 platforms", "40 posts a month", "Ad and engagement review every week",
-              "Campaign plan and launch steps", "Website and landing page audit", "Daily email brief"] },
+  { id:"starter", name:"Plan 1", tier:"Starter", price:10, checkout:"", images:5, reels:1, text:false, report:"Monthly report",
+    team:["Project Manager", "Creative Director & Copywriter", "Designer & Video Producer"],
+    features:["5 images or posters a month", "1 Instagram reel a month", "Made from your logo, details and photos",
+              "Chat with your project manager", "Every post waits for your approval", "Monthly report"] },
+  { id:"growth", name:"Plan 2", tier:"Growth", price:25, checkout:"", images:10, reels:2, text:false, report:"Weekly report", popular:true,
+    team:["Project Manager", "Creative Director & Copywriter", "Designer & Video Producer", "Brand & Content Strategist", "Client Support"],
+    features:["Everything in Plan 1", "10 images or posters a month", "2 Instagram reels a month",
+              "Content plan from audience and competitor research", "Reply drafts for comments and DMs", "Weekly report"] },
+  { id:"pro", name:"Plan 3", tier:"Pro", price:49, checkout:"", images:15, reels:3, text:true, report:"Daily email brief",
+    team:["Project Manager", "Creative Director & Copywriter", "Designer & Video Producer", "Brand & Content Strategist", "Client Support", "Performance Analyst"],
+    features:["Everything in Plan 2", "15 images or posters a month", "3 Instagram reels a month",
+              "Text content: captions, LinkedIn and blog posts, newsletter", "Ad and engagement review every week", "Daily email brief"] },
 ];
 const planById = id => PLANS.find(p => p.id === id);
+const planLine = p => `${p.images} images · ${p.reels} reel${p.reels > 1 ? "s" : ""}${p.text ? " · text" : ""}`;
 
 // Every new client gets their first FREE_MONTHS months free on any plan; billing starts after that.
 const FREE_MONTHS = 2;
@@ -42,9 +58,10 @@ const addMonths = (iso, n) => { const d = new Date(iso + "T12:00:00Z"); d.setUTC
 
 // Clients and their subscriptions. Payment is not connected to a provider yet: status is set by hand.
 // freeUntil and renews (next payment date) are worked out from "since".
+// login + code: demo client login for the static site (see the note at loginClient below).
 const CLIENTS = [
-  { name:"First Commit", handle:"@firstcommit.tips", initials:"FC", about:"Tech tips for beginners",
-    plan:"starter", status:"active", since:"2026-12-03" },
+  { id:"firstcommit", name:"First Commit", handle:"@firstcommit.tips", initials:"FC", about:"Tech tips for beginners",
+    plan:"starter", status:"active", since:"2026-12-03", login:"firstcommit", code:"FC-2026" },
 ].map(c => {
   const freeUntil = addMonths(c.since, FREE_MONTHS);
   let renews = freeUntil;
@@ -101,7 +118,7 @@ function normalise(list) {
     const ts = new Date(parts.pop());
     const s = (r.status || "").toLowerCase();
     const kind = s === "ok" ? "ok" : s === "partial" ? "warn" : s === "failed" ? "bad" : "skip";
-    const a = AGENTS.find(x => (r.agent || "").startsWith(x.role));
+    const a = AGENTS.find(x => (r.agent || "").includes("(" + x.kit + ")") || (r.agent || "").startsWith(x.role));
     return { ...r, ts, kind, role: a ? a.role : r.agent, short: a ? a.short : "AI", routine: parts[0] };
   }).filter(r => !isNaN(r.ts)).sort((a, b) => b.ts - a.ts);
 }
@@ -258,3 +275,151 @@ function railSpy() {
 function sourceBadge(el, live) {
   el.innerHTML = live ? '<i class="dot ok pulse"></i>Live from Google Sheet' : '<i class="dot warn"></i>Snapshot · 3 Dec 11:15';
 }
+
+// =====================================================================================
+// Workspace data: client login, brand kit uploads, PM chat, leads and task assignment.
+// GitHub Pages has no server, so this is kept in the browser (localStorage). Both dashboards
+// are on the same site, so they share it: a message the client sends shows up in the boss
+// dashboard in the same browser. To share across devices, these keys can later be moved to
+// the Apps Script web app (bridges/sheet-bridge.gs) as extra Sheet tabs.
+// =====================================================================================
+const store = {
+  get(key, seed) {
+    try { const v = localStorage.getItem("ama." + key); if (v !== null) return JSON.parse(v); } catch (e) {}
+    const s = typeof seed === "function" ? seed() : seed;
+    if (s !== undefined) store.set(key, s);
+    return s;
+  },
+  set(key, value) { try { localStorage.setItem("ama." + key, JSON.stringify(value)); return true; } catch (e) { return false; } },
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const nowISO = () => new Date().toISOString();
+// Re-render when the other dashboard (another tab) changes the shared data.
+const onStoreChange = cb => window.addEventListener("storage", e => { if (e.key && e.key.startsWith("ama.")) cb(e.key.slice(4)); });
+
+// ---- client login (demo) ----
+// A static page cannot keep a secret: anyone can read this file. The login separates the client
+// view from the boss view for the course demo; real accounts need a backend (e.g. Firebase Auth).
+const SESSION_KEY = "ama.client";
+const currentClient = () => { try { return CLIENTS.find(c => c.id === sessionStorage.getItem(SESSION_KEY)) || null; } catch (e) { return null; } };
+const loginClient = (login, code) => {
+  const c = CLIENTS.find(x => x.login === login.trim().toLowerCase() && x.code === code.trim().toUpperCase());
+  if (c) try { sessionStorage.setItem(SESSION_KEY, c.id); } catch (e) {}
+  return c || null;
+};
+const logoutClient = () => { try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {} };
+
+// ---- chat between a client and their Project Manager ----
+const chatKey = id => "chat." + id;
+const getChat = id => store.get(chatKey(id), () => [
+  { id:uid(), from:"pm", ts:"2026-12-03T12:00:00+02:00",
+    text:"Hi! I'm your Project Manager at AI Marketing Agency. Upload your logo, company details and any photos in Brand kit, and write here whenever you need something." },
+]);
+const addChat = (id, from, text) => { const t = getChat(id); t.push({ id:uid(), from, text, ts:nowISO() }); store.set(chatKey(id), t); return t; };
+// Draw a chat thread. "me" is the side whose bubbles go on the right.
+function renderChat(el, thread, me) {
+  el.innerHTML = thread.map(m => `<div class="msg ${m.from === me ? "me" : ""}">
+      <div class="bub">${esc(m.text).replace(/\n/g, "<br>")}</div>
+      <div class="meta">${m.from === "pm" ? "Project Manager" : "Client"} · ${fmtTime(new Date(m.ts))}</div></div>`).join("")
+    || '<div class="dimtxt">No messages yet.</div>';
+  el.scrollTop = el.scrollHeight;
+}
+
+// ---- brand kit the client uploads: details, logo, raw images ----
+const brandKey = id => "brand." + id;
+const getBrand = id => store.get(brandKey(id), null) || { details:{}, logo:null, images:[], savedAt:null };
+const saveBrand = (id, kit) => store.set(brandKey(id), { ...kit, savedAt:nowISO() });
+const BRAND_FIELDS = [
+  ["company", "Company name"], ["web", "Website or Instagram"], ["industry", "Industry"],
+  ["offer", "What you sell", true], ["audience", "Who your customers are", true], ["colours", "Brand colours"], ["notes", "Anything else we should know", true],
+];
+// Shrink an uploaded image so it fits in browser storage (about 5 MB in total).
+function shrinkImage(file, max = 900, type = "image/jpeg") {
+  return new Promise((ok, fail) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      ok({ id:uid(), name:file.name, src:c.toDataURL(type, .82) });
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error("Not an image: " + file.name)); };
+    img.src = url;
+  });
+}
+
+// ---- leads: Lead Generator finds them, Lead Closer turns them into clients ----
+// Stages follow the professor's columns: lead information → proposal (view / edit / send) → sent → waiting from client → client.
+const STAGES = [
+  { id:"new",      name:"New lead",            hint:"information" },
+  { id:"proposal", name:"Proposal",            hint:"view · edit · send" },
+  { id:"sent",     name:"Proposal sent",       hint:"sent by email" },
+  { id:"waiting",  name:"Waiting from client", hint:"followed up" },
+  { id:"won",      name:"Client",              hint:"signed" },
+];
+const LEAD_TARGET = 1000;
+// Sample leads so the board isn't empty in the demo; they are marked "sample" and use example.com addresses.
+const getLeads = () => store.get("leads", () => [
+  { id:uid(), sample:true, stage:"new",      name:"Kods Coffee",        contact:"Owner",         email:"hello@example.com", web:"instagram.com/example", industry:"Café",        plan:"starter", notes:"Posts rarely; no reels yet.", created:"2026-12-08" },
+  { id:uid(), sample:true, stage:"new",      name:"Daugava Bike Repair", contact:"Manager",      email:"info@example.com",  web:"example.com",          industry:"Local service", plan:"starter", notes:"Wants more spring bookings.", created:"2026-12-09" },
+  { id:uid(), sample:true, stage:"proposal", name:"Studio Lumen",       contact:"Photographer",  email:"studio@example.com", web:"example.com",         industry:"Photography", plan:"growth", notes:"Needs reels showing shoots.", created:"2026-12-05" },
+  { id:uid(), sample:true, stage:"sent",     name:"Baltic Yoga Loft",   contact:"Founder",       email:"loft@example.com",  web:"example.com",          industry:"Fitness",     plan:"growth", notes:"", created:"2026-12-02", sentAt:"2026-12-07T10:00:00+02:00" },
+  { id:uid(), sample:true, stage:"waiting",  name:"Old Town Books",     contact:"Owner",         email:"books@example.com", web:"example.com",          industry:"Retail",      plan:"pro",    notes:"Asked for a call next week.", created:"2026-11-28", sentAt:"2026-12-01T10:00:00+02:00" },
+  { id:uid(), sample:false, stage:"won",     name:"First Commit",       contact:"Anandhu, Sudev, Afnan", email:"", web:"instagram.com/firstcommit.tips", industry:"Education", plan:"starter", notes:"Our first client · signed 3 Dec 2026.", created:"2026-12-01" },
+]);
+const saveLeads = list => store.set("leads", list);
+function proposalFor(l) {
+  const p = planById(l.plan) || PLANS[0];
+  return `Hi ${l.contact || l.name},
+
+Thank you for your time. Here is our proposal for ${l.name}.
+
+What we'll do
+- ${p.images} images or posters and ${p.reels} Instagram reel${p.reels > 1 ? "s" : ""} every month${p.text ? ", plus text content (captions, LinkedIn and blog posts, newsletter)" : ""}
+- Made from your logo, company details and your own photos, in your brand style
+- A project manager you can chat with directly in your client dashboard
+- Nothing is posted without your approval
+
+Plan: ${p.name} (${p.tier}), €${p.price} per month
+Your first ${FREE_MONTHS} months are free. Cancel any time.
+
+Next step: reply "yes" and we'll send your client dashboard login.
+
+Best regards,
+AI Marketing Agency
+${AGENCY_EMAIL}`;
+}
+
+// ---- task assignment: who is working on what ----
+const TASK_STATUS = { todo:"to do", doing:"working on", done:"done" };
+const getTasks = () => store.get("tasks", () => [
+  { id:uid(), role:"Lead Generator", task:"Build the lead list: small brands in Riga with weak Instagram (target 1,000)", for:"Agency", due:"2026-12-31", status:"doing" },
+  { id:uid(), role:"Lead Closer", task:"Proposal for Studio Lumen (sample lead)", for:"Agency", due:"2026-12-12", status:"doing" },
+  { id:uid(), role:"Project Manager", task:"Weekly check-in and chat replies", for:"First Commit", due:"2026-12-11", status:"doing" },
+  { id:uid(), role:"Client Support", task:"Sort comments and DMs on @firstcommit.tips", for:"First Commit", due:"2026-12-14", status:"todo" },
+  { id:uid(), role:"Brand & Content Strategist", task:"Content calendar for week 49 (6 entries)", for:"First Commit", due:"2026-12-03", status:"done" },
+  { id:uid(), role:"Creative Director & Copywriter", task:"Intro post copy: \"Every developer has a first commit\"", for:"First Commit", due:"2026-12-03", status:"done" },
+  { id:uid(), role:"Creative Director & Copywriter", task:"Caption and script for tip post #2 (Git basics)", for:"First Commit", due:"2026-12-12", status:"doing" },
+  { id:uid(), role:"Designer & Video Producer", task:"Intro post image (001 / Hello, World)", for:"First Commit", due:"2026-12-03", status:"done" },
+  { id:uid(), role:"Designer & Video Producer", task:"Reel 1: a first commit in 15 seconds", for:"First Commit", due:"2026-12-15", status:"doing" },
+  { id:uid(), role:"Performance Analyst", task:"Connect Instagram insights (needs a professional account)", for:"First Commit", due:"2026-12-18", status:"todo" },
+]);
+const saveTasks = list => store.set("tasks", list);
+
+// ---- small modal used for lead info, proposals and new tasks ----
+function openModal(title, html, onReady) {
+  let back = document.getElementById("mback");
+  if (!back) {
+    back = document.createElement("div"); back.id = "mback"; back.className = "mback";
+    back.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><button class="x" aria-label="Close">×</button><h4></h4><div class="mbody"></div></div>`;
+    document.body.appendChild(back);
+    back.addEventListener("click", e => { if (e.target === back || e.target.closest(".x")) closeModal(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+  }
+  back.querySelector("h4").textContent = title;
+  back.querySelector(".mbody").innerHTML = html;
+  back.classList.add("open");
+  if (onReady) onReady(back.querySelector(".mbody"));
+  const f = back.querySelector("input, textarea, select"); if (f) setTimeout(() => f.focus(), 80);
+}
+function closeModal() { const b = document.getElementById("mback"); if (b) b.classList.remove("open"); }
