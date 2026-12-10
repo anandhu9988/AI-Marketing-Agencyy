@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Marketing Agency · Operations dashboard</title>
+<title>AI Marketing Agency · Boss dashboard</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/index.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/800.css">
@@ -93,6 +93,12 @@
   .agent .k { font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .agent .m { font-size:12px; color:var(--mute); margin-top:8px; }
   .agent.on .m { color:var(--orange2); }
+  .agent { cursor:pointer; text-align:left; }
+  .agent .w { font-size:12px; color:var(--text); margin-top:8px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:34px; line-height:1.4; }
+  .agent .w i { font-style:normal; color:var(--orange2); font-size:11px; display:block; }
+  .agent .team { font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; margin-left:8px; }
+  body.ops [id] { scroll-margin-top:92px; }
+  @media (max-width:760px) { #bk-top { grid-template-columns:1fr !important; } }
 
   /* how work flows */
   .flow { display:grid; grid-template-columns:repeat(5, 1fr); margin-top:20px; }
@@ -123,12 +129,14 @@
 <div class="app">
   <div class="shell">
     <nav class="topnav" aria-label="Sections">
-      <div class="brand"><div class="logo">AI</div><div><b>AI Marketing Agency</b><span>Operations console</span></div></div>
+      <div class="brand"><div class="logo">AI</div><div><b>AI Marketing Agency</b><span>Boss dashboard</span></div></div>
       <a class="tab on" href="#overview"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Overview</a>
-      <a class="tab" href="#plans"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Subscriptions</a>
-      <a class="tab" href="#agents"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 5"/></svg>AI employees</a>
-      <a class="tab" href="#ledger"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg>Run ledger</a>
-      <a class="tab" href="#pipeline"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Pipeline</a>
+      <a class="tab" href="#leads"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Leads</a>
+      <a class="tab" href="#tasks"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tasks</a>
+      <a class="tab" href="#clients"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Clients &amp; chat</a>
+      <a class="tab" href="#plans"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Plans</a>
+      <a class="tab" href="#agents"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 5"/></svg>Team</a>
+      <a class="tab" href="#ledger"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg>Ledger</a>
       <div class="spacer"></div>
       <a class="ext" href="client.html">Client view ↗</a>
       <a class="ext" href="../agency/">"Work with us" ↗</a>
@@ -138,7 +146,7 @@
     </nav>
 
     <div class="pagehead" id="overview">
-      <div><h1>Operations overview</h1><div class="sub">8 AI employees · <span id="h-clients">1 client</span> · every run logged to the Google Sheet ledger</div></div>
+      <div><h1>Boss dashboard</h1><div class="sub">8 AI employees and what each is working on · <span id="h-leads">leads</span> · <span id="h-clients">1 client</span> · every run logged to the Google Sheet ledger</div></div>
       <label class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Search runs, employees, tasks"><span class="kbd">/</span></label>
     </div>
@@ -148,7 +156,7 @@
     <section class="grid kpis">
       <div class="card kpi"><div class="lbl">Runs logged<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span></div><div class="big" id="k-runs">–</div><div class="note" id="k-runs-n">all time</div></div>
       <div class="card kpi"><div class="lbl">Completed ok<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="big" id="k-ok">–</div><div class="note" id="k-ok-n"></div></div>
-      <div class="card kpi"><div class="lbl">Active employees<span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span></div><div class="big"><span id="k-active">–</span><small>/ 8</small></div><div class="note">have logged at least one run</div></div>
+      <a class="card kpi" href="#leads"><div class="lbl">Leads found<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></span></div><div class="big"><span id="k-leads">–</span><small id="k-leads-of">/ 1,000 target</small></div><div class="note" id="k-leads-n"></div></a>
       <div class="card kpi"><div class="lbl">Monthly revenue<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/></svg></span></div><div class="big" id="k-mrr">–</div><div class="note" id="k-mrr-n"></div></div>
     </section>
 
@@ -195,6 +203,41 @@
       </div>
     </section>
 
+    <section class="card" id="leads">
+      <h3>Leads <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted" id="leads-sum"></span><button class="chipbtn" id="lead-add">+ Add lead</button></span></h3>
+      <div style="margin-top:12px"><div class="muted" style="display:flex;justify-content:space-between"><span>1 · Lead Generator: leads found toward the 1,000 target</span><span id="lead-meter-n">–</span></div><div class="meter"><i id="lead-meter" style="width:0"></i></div></div>
+      <div class="note">2 · Lead Closer: prepares the proposal (view, edit, send), follows up while it waits for the client, and marks the lead as a client when they sign. Leads marked "sample" are demo data.</div>
+      <div class="kanban" id="kanban"></div>
+    </section>
+
+    <section class="card" id="tasks">
+      <h3>Task assignment <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="t-role" class="sel"><option value="">All employees</option></select>
+        <select id="t-stat" class="sel"><option value="">All statuses</option><option value="doing">working on</option><option value="todo">to do</option><option value="done">done</option></select>
+        <button class="chipbtn" id="task-add">+ Assign task</button></span></h3>
+      <div class="scroll"><table id="t-tasks">
+        <thead><tr><th>Employee</th><th>Task</th><th>For</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="grid layout" id="clients">
+      <div class="card">
+        <h3>Client details &amp; uploads <select id="c-pick" class="sel"></select></h3>
+        <div class="note" id="bk-when"></div>
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start;margin-top:12px" id="bk-top">
+          <div class="drop" style="margin:0;cursor:default"><div class="pv" id="bk-logo" style="width:84px;height:84px">no logo</div></div>
+          <dl class="kv" id="bk-kv" style="margin:0"></dl>
+        </div>
+        <div class="muted" style="margin-top:16px">Raw images from the client <span id="bk-n"></span></div>
+        <div class="thumbs" id="bk-imgs"></div>
+      </div>
+      <div class="card">
+        <h3><span class="who"><span class="av">PM</span><span><span class="role">Chat as Project Manager</span><span class="kit" style="display:block" id="chat-with"></span></span></span><span class="tag" id="chat-unread"></span></h3>
+        <div class="thread" id="thread"></div>
+        <form class="composer" id="composer"><textarea id="msg" rows="1" placeholder="Reply to the client…"></textarea><button class="btn orange" type="submit">Send</button></form>
+      </div>
+    </section>
+
     <section class="card" id="plans">
       <h3>Subscription plans <span class="muted">prices per client, per month · first 2 months free</span></h3>
       <div class="grid plans3" id="plan-table"></div>
@@ -206,9 +249,9 @@
     </section>
 
     <section class="card" id="agents">
-      <h3>AI employees <span class="muted">from markfulton/ai-employees, installed with .installed.json receipts</span></h3>
+      <h3>AI employees <span class="muted">roles from the professor's sheet · each runs an ai-employees kit with an .installed.json receipt</span></h3>
       <div class="scroll"><table id="t-agents">
-        <thead><tr><th>Agency role</th><th>Status</th><th>Runs</th><th>Last run</th><th>Last task</th></tr></thead><tbody></tbody>
+        <thead><tr><th>#</th><th>Agency role</th><th>Team</th><th>Working on</th><th>Runs</th><th>Last run</th><th>Last logged task</th></tr></thead><tbody></tbody>
       </table></div>
     </section>
 
@@ -263,22 +306,27 @@ function renderPlans() {
     const first = on[0];
     return {
       tag: on.length ? tag("ok", on.length + " client" + (on.length === 1 ? "" : "s")) : tag("skip", "no clients yet"),
-      html: `<div class="muted">${first ? esc(on.map(x => x.name).join(", ")) + (onFree(first) ? " · free until " + fmtDate(first.freeUntil) : " · renews " + fmtDate(first.renews)) : "2 months free · " + pl.posts + " posts · " + pl.team.length + " AI employees"}</div>
+      html: `<div class="muted">${first ? esc(on.map(x => x.name).join(", ")) + (onFree(first) ? " · free until " + fmtDate(first.freeUntil) : " · renews " + fmtDate(first.renews)) : "2 months free · " + planLine(pl)}</div>
         <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag orange">${eur(paying.length * pl.price)} MRR</span></div>`,
     };
   });
 
   document.getElementById("plan-table").innerHTML = PLANS.map(pl => {
     const on = CLIENTS.filter(x => x.plan === pl.id && x.status === "active"), n = on.length, nf = on.filter(onFree).length;
-    return `<div class="pmini ${pl.popular ? "pop" : ""}"><div class="n">${pl.name}${pl.popular ? '<span class="tag orange">popular</span>' : ""}</div>
+    return `<div class="pmini ${pl.popular ? "pop" : ""}"><div class="n"><span>${pl.name} <span class="muted">${pl.tier}</span></span>${pl.popular ? '<span class="tag orange">popular</span>' : ""}</div>
       <div class="p">€${pl.price}<small> / month</small></div>
-      <div class="c">First 2 months free · ${pl.posts} posts · ${pl.platforms} platform${pl.platforms > 1 ? "s" : ""} · ${pl.team.length} AI employees</div>
+      <div class="c">First 2 months free · ${planLine(pl)} · ${pl.team.length} AI employees</div>
       <div class="c"><b style="color:var(--text)">${n}</b> client${n === 1 ? "" : "s"}${nf ? " (" + nf + " on free months)" : ""} · ${eur((n - nf) * pl.price)} / month now</div></div>`;
   }).join("");
 
-  document.getElementById("t-clients").innerHTML = CLIENTS.map(c => { const p = planById(c.plan);
+  // signed clients + leads the Lead Closer has just won (they appear here as "onboarding")
+  const won = getLeads().filter(l => l.stage === "won" && !CLIENTS.some(c => c.name === l.name))
+    .map(l => ({ name:l.name, handle:l.web || l.email, initials:l.name.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase(), plan:l.plan, status:"onboarding", since:"", freeUntil:"", renews:"" }));
+  document.getElementById("t-clients").innerHTML = [...CLIENTS, ...won].map(c => { const p = planById(c.plan);
+    if (c.status === "onboarding") return `<tr><td><div class="who"><div class="av" style="background:#f2eee5;color:#191919">${esc(c.initials)}</div><div><div class="role">${esc(c.name)}</div><div class="kit">${esc(c.handle)}</div></div></div></td>
+      <td>${p.name}</td><td>${eur(p.price)} / mo</td><td>${tag("warn", "onboarding")}</td><td colspan="3" class="kit">Won from leads · add to CLIENTS in common.js to start billing and give a login</td></tr>`;
     return `<tr><td><div class="who"><div class="av" style="background:#f2eee5;color:#191919">${esc(c.initials)}</div><div><div class="role">${esc(c.name)}</div><div class="kit">${esc(c.handle)}</div></div></div></td>
-      <td>${p.name}</td><td>${eur(p.price)} / mo</td><td>${c.status === "active" && onFree(c) ? tag("ok", "free months") : tag(c.status === "active" ? "ok" : "warn", c.status)}</td>
+      <td>${p.name} · ${p.tier}</td><td>${eur(p.price)} / mo</td><td>${c.status === "active" && onFree(c) ? tag("ok", "free months") : tag(c.status === "active" ? "ok" : "warn", c.status)}</td>
       <td>${fmtDate(c.since)}</td><td>${fmtDate(c.freeUntil)}</td><td>${fmtDate(c.renews)}</td></tr>`; }).join("");
 }
 
@@ -289,24 +337,19 @@ function renderChart() {
   document.getElementById("c-delta").textContent = "↑ " + inRange + " in the last " + RANGE + " days";
 }
 
+let LIVE = false;
 function render({ rows, live }) {
-  ROWS = rows;
+  ROWS = rows; LIVE = live;
   sourceBadge(document.getElementById("source"), live);
   const ok = rows.filter(r => r.kind === "ok").length;
   document.getElementById("k-runs").textContent = rows.length;
   document.getElementById("k-runs-n").textContent = rows[0] ? "last run " + ago(rows[0].ts) : "all time";
   document.getElementById("k-ok").textContent = ok;
   document.getElementById("k-ok-n").textContent = rows.length ? Math.round(ok / rows.length * 100) + "% of all runs" : "";
-  document.getElementById("k-active").textContent = AGENTS.filter(a => rows.some(r => r.role === a.role)).length;
   if (rows[0]) document.getElementById("h-sync").textContent = "last row " + fmtTime(rows[0].ts);
 
   // roster: one tile per AI employee, lit up once it has logged a run
-  document.getElementById("roster").innerHTML = AGENTS.map((a, i) => {
-    const mine = rows.filter(r => r.role === a.role), last = mine[0];
-    return `<div class="agent ${mine.length ? "on" : ""}" style="--i:${i}" title="${esc(a.role)} (${esc(a.kit)})">
-      <div class="top"><div class="av">${a.short}</div><i class="dot ${mine.length ? "ok pulse" : ""}"></i></div>
-      <b>${esc(a.role)}</b><div class="k">${esc(a.kit)}</div>
-      <div class="m">${mine.length ? mine.length + " runs · " + fmt(last.ts, { day:"numeric", month:"short" }) : "standing by"}</div></div>`; }).join("");
+  renderRoster();
 
   // how work flows: the five hops a run takes, with the live state of each
   const activeN = AGENTS.filter(a => rows.some(r => r.role === a.role)).length;
@@ -331,9 +374,9 @@ function render({ rows, live }) {
       <div class="r ${r.kind}">${LABEL[r.kind]}</div></div>`).join("");
 
   document.querySelector("#t-agents tbody").innerHTML = AGENTS.map(a => {
-    const mine = rows.filter(r => r.role === a.role), last = mine[0];
-    return `<tr><td><div class="who"><div class="av">${a.short}</div><div><div class="role">${a.role}</div><div class="kit">${a.kit}</div></div></div></td>
-      <td>${mine.length ? tag("ok", "active") : tag("skip", "installed · not run yet")}</td><td>${mine.length}</td>
+    const mine = rows.filter(r => r.role === a.role), last = mine[0], now = workingOn(a.role);
+    return `<tr><td class="kit">${a.n}</td><td><div class="who"><div class="av">${a.short}</div><div><div class="role">${a.role}</div><div class="kit">${a.kit}</div></div></div></td>
+      <td class="kit">${a.team}</td><td class="task" title="${esc(now ? now.task : a.does)}">${now ? esc(now.task) : '<span class="kit">' + esc(a.does) + "</span>"}</td><td>${mine.length}</td>
       <td style="white-space:nowrap">${last ? fmtTime(last.ts) : "–"}</td><td class="task" title="${last ? esc(last.task) : ""}">${last ? esc(last.task) : "–"}</td></tr>`; }).join("");
 
   const fa = document.getElementById("f-agent");
@@ -355,12 +398,173 @@ function renderLedger() {
 document.getElementById("f-agent").onchange = renderLedger;
 document.getElementById("f-status").onchange = renderLedger;
 document.getElementById("q").addEventListener("input", () => { renderLedger(); if (document.getElementById("q").value) document.getElementById("ledger").scrollIntoView({ block:"start" }); });
-document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); document.getElementById("q").focus(); } });
+document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById("q").focus(); } });
 bindSeg(document.getElementById("range"), v => { RANGE = v; renderChart(); });
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderChart, 120); });
 
 const refresh = () => loadLedger().then(render);
 document.getElementById("reload").onclick = e => { const b = e.currentTarget; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); refresh(); };
+// ================= Boss dashboard workspace: roster, leads, tasks, clients & chat =================
+const $ = id => document.getElementById(id);
+const workingOn = role => getTasks().find(t => t.role === role && t.status === "doing");
+
+// 8 employees + what each one is working on right now (from the task board), lit once it has logged a run
+function renderRoster() {
+  $("roster").innerHTML = AGENTS.map((a, i) => {
+    const mine = ROWS.filter(r => r.role === a.role), now = workingOn(a.role), open = getTasks().filter(t => t.role === a.role && t.status !== "done").length;
+    return `<button class="agent ${now || mine.length ? "on" : ""}" style="--i:${i}" data-role="${esc(a.role)}" title="${esc(a.role)} · ${esc(a.kit)}\n${esc(a.does)}">
+      <div class="top"><div class="av">${a.short}</div><span class="team">${a.n} · ${esc(a.team)}</span></div>
+      <b>${esc(a.role)}</b><div class="k">${esc(a.kit)}</div>
+      <div class="w"><i>${now ? "Working on" : "Standing by"}</i>${now ? esc(now.task) : open ? open + " task" + (open > 1 ? "s" : "") + " waiting" : "no task assigned"}</div>
+      <div class="m">${mine.length ? mine.length + " logged runs" : "no runs logged yet"}</div></button>`; }).join("");
+}
+$("roster").addEventListener("click", e => { const b = e.target.closest("[data-role]"); if (!b) return; $("t-role").value = b.dataset.role; renderTaskTable(); $("tasks").scrollIntoView({ block:"start" }); });
+
+// ---- leads kanban ----
+function renderLeads() {
+  const leads = getLeads().filter(l => l.stage !== "lost"), lost = getLeads().filter(l => l.stage === "lost").length;
+  const real = leads.filter(l => !l.sample).length;
+  $("k-leads").textContent = leads.length;
+  $("k-leads-n").textContent = leads.filter(l => l.stage === "sent" || l.stage === "waiting").length + " proposals out · " + leads.filter(l => l.stage === "won").length + " won";
+  $("h-leads").textContent = leads.length + " leads";
+  $("lead-meter-n").textContent = leads.length + " of " + LEAD_TARGET.toLocaleString("en");
+  $("lead-meter").style.width = Math.max(.5, leads.length / LEAD_TARGET * 100) + "%";
+  $("leads-sum").textContent = (leads.length - real) + " sample · " + real + " real" + (lost ? " · " + lost + " lost" : "");
+  const act = (l) => ({
+    new:      `<button class="btn sm dark" data-a="info">Information</button><button class="btn sm orange" data-a="prep">Prepare proposal</button>`,
+    proposal: `<button class="btn sm dark" data-a="view">View / edit</button><button class="btn sm orange" data-a="send">Send</button>`,
+    sent:     `<button class="btn sm dark" data-a="view">View</button><button class="btn sm orange" data-a="wait">Followed up</button>`,
+    waiting:  `<button class="btn sm dark" data-a="lost">Lost</button><button class="btn sm orange" data-a="won">Signed → client</button>`,
+    won:      `<button class="btn sm dark" data-a="info">Details</button>`,
+  })[l.stage];
+  $("kanban").innerHTML = STAGES.map(st => {
+    const list = leads.filter(l => l.stage === st.id);
+    return `<div class="kcol"><h5><div>${st.name}<span>${st.hint}</span></div><span class="cnt">${list.length}</span></h5>
+      ${list.map(l => { const p = planById(l.plan);
+        return `<div class="lead" data-id="${l.id}"><b>${esc(l.name)}</b><div class="s">${esc(l.industry || "–")}${l.contact ? " · " + esc(l.contact) : ""}</div>
+          <div class="tags">${p ? `<span class="tag orange">${p.name}</span>` : ""}${l.sample ? tag("skip", "sample") : ""}${l.sentAt ? `<span class="tag skip">sent ${fmt(new Date(l.sentAt), { day:"numeric", month:"short" })}</span>` : ""}</div>
+          <div class="acts">${act(l)}</div></div>`; }).join("") || '<div class="dimtxt" style="margin-top:10px">Empty</div>'}</div>`;
+  }).join("");
+}
+const updateLead = (id, patch) => { const all = getLeads(); const l = all.find(x => x.id === id); Object.assign(l, patch); saveLeads(all); renderAll(); return l; };
+function leadForm(l = {}) {
+  openModal(l.id ? l.name : "New lead", `<form id="lf"><div class="fields2">
+      <label class="fld"><span>Business name</span><input name="name" required value="${esc(l.name)}"></label>
+      <label class="fld"><span>Industry</span><input name="industry" value="${esc(l.industry)}"></label>
+      <label class="fld"><span>Contact person</span><input name="contact" value="${esc(l.contact)}"></label>
+      <label class="fld"><span>Email</span><input name="email" type="email" value="${esc(l.email)}"></label>
+      <label class="fld"><span>Website or Instagram</span><input name="web" value="${esc(l.web)}"></label>
+      <label class="fld"><span>Suggested plan</span><select name="plan">${PLANS.map(p => `<option value="${p.id}" ${p.id === l.plan ? "selected" : ""}>${p.name} · ${p.tier} · €${p.price}</option>`).join("")}</select></label>
+      <label class="fld wide"><span>Notes from the Lead Generator</span><textarea name="notes">${esc(l.notes)}</textarea></label></div>
+      <div class="acts"><button type="button" class="btn dark" onclick="closeModal()">Cancel</button><button class="btn orange">Save lead</button></div></form>`, b => {
+    b.querySelector("#lf").addEventListener("submit", e => {
+      e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (!d.name.trim()) return;
+      if (l.id) updateLead(l.id, d);
+      else { const all = getLeads(); all.unshift({ id:uid(), sample:false, stage:"new", created:nowISO().slice(0, 10), ...d }); saveLeads(all); renderAll(); }
+      closeModal();
+    });
+  });
+}
+function proposalForm(l, sendNow) {
+  const ro = l.stage === "sent" || l.stage === "waiting" || l.stage === "won";
+  openModal("Proposal · " + l.name, `<form id="pf">
+      <label class="fld"><span>To</span><input name="email" type="email" value="${esc(l.email)}" placeholder="client@business.com" ${ro ? "readonly" : ""}></label>
+      <label class="fld"><span>Proposal</span><textarea class="prop" name="proposal" ${ro ? "readonly" : ""}>${esc(l.proposal || proposalFor(l))}</textarea></label>
+      <div class="err-msg" id="pf-err"></div>
+      <div class="acts">${ro ? `<button type="button" class="btn dark" onclick="closeModal()">Close</button>` :
+        `<button type="button" class="btn dark" data-save>Save draft</button><button class="btn orange">Send by email</button>`}</div></form>`, b => {
+    const f = b.querySelector("#pf"); if (ro) return;
+    const val = () => ({ email:f.email.value.trim(), proposal:f.proposal.value });
+    b.querySelector("[data-save]").onclick = () => { updateLead(l.id, val()); closeModal(); };
+    f.addEventListener("submit", e => {
+      e.preventDefault(); const v = val();
+      if (!/^\S+@\S+\.\S+$/.test(v.email)) { b.querySelector("#pf-err").textContent = "Add the client's email address first."; return; }
+      // opens the agency's own mail app with the proposal filled in; the team presses Send there
+      location.href = `mailto:${v.email}?subject=${encodeURIComponent("Proposal for " + l.name + " · AI Marketing Agency")}&body=${encodeURIComponent(v.proposal)}`;
+      updateLead(l.id, { ...v, stage:"sent", sentAt:nowISO() }); closeModal();
+    });
+    if (sendNow) f.querySelector(".btn.orange").focus();
+  });
+}
+$("kanban").addEventListener("click", e => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const id = b.closest(".lead").dataset.id, l = getLeads().find(x => x.id === id), a = b.dataset.a;
+  if (a === "info") leadForm(l);
+  else if (a === "prep") {
+    const lp = updateLead(id, { stage:"proposal", proposal:l.proposal || proposalFor(l) });
+    if (!getTasks().some(t => t.role === "Lead Closer" && t.task.includes(l.name) && t.status !== "done")) {
+      const ts = getTasks(); ts.unshift({ id:uid(), role:"Lead Closer", task:"Proposal for " + l.name, for:"Agency", due:"", status:"doing" }); saveTasks(ts); renderAll();
+    }
+    proposalForm(lp);
+  }
+  else if (a === "view") proposalForm(l);
+  else if (a === "send") proposalForm(l, true);
+  else if (a === "wait") updateLead(id, { stage:"waiting" });
+  else if (a === "won") updateLead(id, { stage:"won", sample:l.sample });
+  else if (a === "lost") updateLead(id, { stage:"lost" });
+});
+$("lead-add").onclick = () => leadForm();
+
+// ---- task assignment ----
+AGENTS.forEach(a => $("t-role").add(new Option(a.n + " · " + a.role, a.role)));
+function renderTaskTable() {
+  const r = $("t-role").value, st = $("t-stat").value, order = { doing:0, todo:1, done:2 };
+  const list = getTasks().filter(t => (!r || t.role === r) && (!st || t.status === st)).sort((a, b) => order[a.status] - order[b.status]);
+  document.querySelector("#t-tasks tbody").innerHTML = list.map(t => { const a = agentByRole(t.role) || { short:"AI", n:"" };
+    return `<tr data-id="${t.id}"><td><div class="who"><div class="av">${a.short}</div><div class="role" style="white-space:nowrap">${esc(t.role)}</div></div></td>
+      <td class="task" style="max-width:420px;white-space:normal;color:var(--text)">${esc(t.task)}</td><td class="kit" style="white-space:nowrap">${esc(t.for)}</td>
+      <td class="kit" style="white-space:nowrap">${t.due ? fmtDate(t.due) : "–"}</td>
+      <td><select class="sel" data-st>${Object.entries(TASK_STATUS).map(([k, v]) => `<option value="${k}" ${k === t.status ? "selected" : ""}>${v}</option>`).join("")}</select></td>
+      <td><button class="chipbtn" data-del title="Remove task">×</button></td></tr>`; }).join("")
+    || '<tr><td colspan="6" class="kit">No tasks match this filter.</td></tr>';
+}
+document.querySelector("#t-tasks").addEventListener("change", e => {
+  if (!e.target.matches("[data-st]")) return;
+  const all = getTasks(); all.find(t => t.id === e.target.closest("tr").dataset.id).status = e.target.value; saveTasks(all); renderAll();
+});
+document.querySelector("#t-tasks").addEventListener("click", e => {
+  if (!e.target.closest("[data-del]")) return;
+  saveTasks(getTasks().filter(t => t.id !== e.target.closest("tr").dataset.id)); renderAll();
+});
+$("t-role").onchange = renderTaskTable; $("t-stat").onchange = renderTaskTable;
+$("task-add").onclick = () => {
+  const forList = ["Agency", ...CLIENTS.map(c => c.name), ...getLeads().filter(l => l.stage !== "lost" && !CLIENTS.some(c => c.name === l.name)).map(l => l.name)];
+  openModal("Assign a task", `<form id="tf"><div class="fields2">
+      <label class="fld"><span>Employee</span><select name="role">${AGENTS.map(a => `<option value="${esc(a.role)}" ${a.role === $("t-role").value ? "selected" : ""}>${a.n} · ${esc(a.role)}</option>`).join("")}</select></label>
+      <label class="fld"><span>For</span><select name="for">${forList.map(n => `<option>${esc(n)}</option>`).join("")}</select></label>
+      <label class="fld wide"><span>Task</span><input name="task" required placeholder="e.g. Poster for the December sale"></label>
+      <label class="fld"><span>Due date</span><input name="due" type="date"></label>
+      <label class="fld"><span>Status</span><select name="status"><option value="doing">working on</option><option value="todo">to do</option></select></label></div>
+      <div class="acts"><button type="button" class="btn dark" onclick="closeModal()">Cancel</button><button class="btn orange">Assign</button></div></form>`, b => {
+    b.querySelector("#tf").addEventListener("submit", e => {
+      e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (!d.task.trim()) return;
+      const all = getTasks(); all.unshift({ id:uid(), ...d, task:d.task.trim() }); saveTasks(all); closeModal(); renderAll();
+    });
+  });
+};
+
+// ---- clients: brand kit they uploaded + chat as their Project Manager ----
+CLIENTS.forEach(c => $("c-pick").add(new Option(c.name, c.id)));
+const pickedClient = () => CLIENTS.find(c => c.id === $("c-pick").value) || CLIENTS[0];
+function renderClientPanel() {
+  const c = pickedClient(), kit = getBrand(c.id);
+  $("bk-when").innerHTML = kit.savedAt ? "Brand kit sent by the client " + fmtTime(new Date(kit.savedAt)) : "The client hasn't sent a brand kit yet. They add it under Brand kit in their dashboard.";
+  $("bk-logo").innerHTML = kit.logo ? `<img src="${kit.logo.src}" alt="${esc(c.name)} logo">` : '<span class="kit">no logo</span>';
+  $("bk-kv").innerHTML = BRAND_FIELDS.map(([k, l]) => `<dt>${l}</dt><dd style="text-align:left">${esc(kit.details[k] || "–")}</dd>`).join("");
+  $("bk-n").textContent = "(" + kit.images.length + ")";
+  $("bk-imgs").innerHTML = kit.images.map(im => `<figure><a href="${im.src}" download="${esc(im.name)}" title="Download ${esc(im.name)}"><img src="${im.src}" alt="${esc(im.name)}"></a></figure>`).join("") || '<div class="dimtxt">No images yet.</div>';
+  $("chat-with").textContent = "with " + c.name + " · " + c.handle;
+  const t = getChat(c.id); renderChat($("thread"), t, "pm");
+  const last = t[t.length - 1];
+  $("chat-unread").outerHTML = last && last.from === "client" ? `<span class="tag warn" id="chat-unread">client is waiting</span>` : `<span class="tag" id="chat-unread">up to date</span>`;
+}
+$("c-pick").onchange = renderClientPanel;
+$("composer").addEventListener("submit", e => { e.preventDefault(); const t = $("msg").value.trim(); if (!t) return; addChat(pickedClient().id, "pm", t); $("msg").value = ""; renderClientPanel(); });
+$("msg").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
+
+function renderAll() { renderRoster(); renderLeads(); renderTaskTable(); renderClientPanel(); renderPlans(); if (ROWS.length) render({ rows:ROWS, live:LIVE }); }
+onStoreChange(() => renderAll());
+renderLeads(); renderTaskTable(); renderClientPanel();
 renderPlans(); refresh(); setInterval(refresh, 60000); railSpy();
 </script>
 </body>
