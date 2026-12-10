@@ -9,16 +9,39 @@ Google Sheet ledger and sends us a daily email brief.
 
 ## The team
 
-| # | Agency role | AI employee (folder) | Marketing tasks |
+Roles follow the structure our professor set on 10 Dec 2026 (sales → client delivery → strategy → creative & production → analytics).
+
+| # | Team | Agency role | AI employee (folder) | Marketing tasks |
+|---|---|---|---|---|
+| 1 | Sales | Lead Generator | `employees/sales-employee` | Finds brands that need marketing and adds them as leads (target: 1,000) |
+| 2 | Sales | Lead Closer | `employees/gtm-engineer` | Prepares the proposal (view, edit, send), follows up, turns the lead into a client |
+| 3 | Client delivery | Project Manager | `employees/chief-of-staff` | The client's contact: answers the client chat, reads all run logs daily; our bridges log runs to the Sheet and email the brief |
+| 4 | Client delivery | Client Support | `employees/customer-satisfaction-employee` | Sorts comments, DMs and emails and drafts replies |
+| 5 | Strategy | Brand & Content Strategist | `employees/seo-employee` | Researches audiences, competitors and market trends to shape campaign direction and messaging |
+| 6 | Creative & Production | Creative Director & Copywriter | `employees/social-media-employee` | Guides the visual and conceptual direction; writes headlines, ad copy, scripts and captions |
+| 7 | Creative & Production | Designer & Video Producer | `employees/web-dev-employee` | Creates images, posters, reels, ad layouts, web interfaces and brand materials |
+| 8 | Analytics | Performance Analyst | `employees/ad-manager-employee` | Reads ad and engagement metrics; weekly review and change list |
+
+## Plans
+
+| Plan | Price | Each month | AI employees |
 |---|---|---|---|
-| 1 | Project Manager | `employees/chief-of-staff` | Reads all run logs daily, flags what stopped; our bridges log every run to the Sheet and email the brief |
-| 2 | Lead Researcher | `employees/seo-employee` | Keyword and trend research; checks whether the brand appears in AI answers |
-| 3 | Content Writer | `employees/social-media-employee` | Learns the brand voice, drafts posts per platform, drafts replies |
-| 4 | Performance Analyst | `employees/ad-manager-employee` | Reads ad and engagement metrics; weekly creative review and change list |
-| 5 | Campaign Builder | `employees/gtm-engineer` | Target audience, launch steps, weekly scoreboard |
-| 6 | Technical Auditor | `employees/web-dev-employee` | Checks the brand's website and landing pages |
-| 7 | Support Triage | `employees/customer-satisfaction-employee` | Sweeps the inbox, sorts messages, drafts replies |
-| 8 | Outbound Strategist | `employees/sales-employee` | Finds new client brands for the agency, drafts outreach |
+| Plan 1 · Starter | €10 | 5 images or posters + 1 Instagram reel | PM, Creative Director, Designer |
+| Plan 2 · Growth | €25 | 10 images or posters + 2 Instagram reels | + Strategist, Client Support |
+| Plan 3 · Pro | €49 | 15 images or posters + 3 Instagram reels + text content | + Performance Analyst |
+
+Every client gets the first 2 months free.
+
+## Dashboards
+
+- **Client dashboard** (`dashboard/client.html`): client login, plan with upgrade/checkout, number of marketing tasks done,
+  brand kit upload (company details, logo, raw images), direct chat with the Project Manager, posts, calendar and AI activity.
+- **Boss dashboard** (`dashboard/agency.html`): all 8 employees and what each is working on, leads pipeline
+  (lead information → proposal view/edit/send → sent → waiting from client → client), task assignment, client uploads and chat, plans, run ledger.
+
+GitHub Pages has no server, so login, uploads, chat, leads and tasks are saved in the browser (`localStorage`). Both dashboards share it
+in the same browser, which is enough for the demo. The client login is a demo (anyone can read a static page's code); real accounts
+and cross-device sync need a backend, for example Firebase or extra tabs in the Apps Script web app. Demo login: `firstcommit` / `FC-2026`.
 
 Every employee folder was created with the official installer (`npx ai-employees hire <employee> --to employees/<employee>`),
 which writes **`.installed.json`**: the kit name, version and a fingerprint of every file. That is the proof of installation.
@@ -70,7 +93,7 @@ The Chief of Staff is read-only by design (it never writes to a Sheet or sends e
 | Brand site (First Commit) | [anandhu9988.github.io/AI-Marketing-Agencyy/site/](https://anandhu9988.github.io/AI-Marketing-Agencyy/site/) | Live |
 | Agency "Work with us" page | [anandhu9988.github.io/AI-Marketing-Agencyy/agency/](https://anandhu9988.github.io/AI-Marketing-Agencyy/agency/) | Live |
 | Client Instagram | [@firstcommit.tips](https://www.instagram.com/firstcommit.tips/) | Live |
-| Agency dashboard (our team) | [dashboard/agency.html](https://anandhu9988.github.io/AI-Marketing-Agencyy/dashboard/agency.html) | Live |
+| Boss dashboard (our team) | [dashboard/agency.html](https://anandhu9988.github.io/AI-Marketing-Agencyy/dashboard/agency.html) | Live |
 | Client dashboard (First Commit) | [dashboard/client.html](https://anandhu9988.github.io/AI-Marketing-Agencyy/dashboard/client.html) | Live |
 | Installation proof | `employees/*/.installed.json` (8 receipts) | Done |
 | Live Google Sheet ledger | [AI Agency Ledger (view only)](https://docs.google.com/spreadsheets/d/1KvlmwEq3FcHmQTZHlFi7RhCakF6beVFyRcMva4ihFWc/edit?usp=sharing) | Live |
