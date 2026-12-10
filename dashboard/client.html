@@ -127,12 +127,26 @@
 </style>
 </head>
 <body>
+<div class="gate" id="gate">
+  <form id="login" autocomplete="off" novalidate>
+    <div class="logo">AI</div>
+    <h1>Client login</h1>
+    <div class="sub">Sign in to see your plan, your marketing work and to chat with your project manager.</div>
+    <label class="fld"><span>Client ID</span><input id="l-user" placeholder="your client ID" autocapitalize="off" spellcheck="false"></label>
+    <label class="fld"><span>Access code</span><input id="l-code" placeholder="from your welcome email" autocapitalize="characters" spellcheck="false"></label>
+    <div class="err-msg" id="l-err"></div>
+    <button class="btn orange" type="submit">Log in</button>
+    <div class="demo">Course demo account: client ID <code>firstcommit</code>, access code <code>FC-2026</code>. This is a demo login on a static page, not real account security.</div>
+  </form>
+</div>
 <div class="app">
   <aside class="rail">
     <div class="logo client">FC</div>
     <a href="#overview" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span class="tt">Overview</span></a>
     <a href="#drafts"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r=".8"/></svg><span class="tt">Posts &amp; calendar</span></a>
     <a href="#activity"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="tt">AI activity</span></a>
+    <a href="#brandkit"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span class="tt">Brand kit &amp; uploads</span></a>
+    <a href="#chat"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="tt">Chat with your PM</span></a>
     <a href="#plan"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg><span class="tt">Plan &amp; billing</span></a>
     <div class="bottom">
       <a href="agency.html"><svg class="ic" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="tt">Agency view</span></a>
@@ -146,17 +160,18 @@
       <div class="spacer"></div>
       <span class="badge" id="source"><i class="dot"></i>Loading…</span>
       <button class="iconbtn" id="reload" title="Refresh now"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
-      <div class="profile"><div class="av" style="background:#f2eee5;color:#191919">FC</div><div><b>First Commit</b><span>@firstcommit.tips</span></div></div>
+      <div class="profile"><div class="av" id="me-av" style="background:#f2eee5;color:#191919">FC</div><div><b id="me-name">First Commit</b><span id="me-handle">@firstcommit.tips</span></div></div>
+      <button class="iconbtn" id="logout" title="Log out"><svg class="ic" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
     </header>
 
     <div class="pagehead" id="overview">
-      <div><h1>Welcome back, First Commit</h1><div class="sub">Your AI social media team · managed by AI Marketing Agency · nothing is posted without your approval</div></div>
+      <div><h1 id="hello">Welcome back, First Commit</h1><div class="sub">Your AI social media team · managed by AI Marketing Agency · nothing is posted without your approval</div></div>
     </div>
 
     <section class="grid kpis">
       <div class="card kpi"><div class="lbl">Posts to review<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5c-5 0-9 7-9 7s4 7 9 7 9-7 9-7-4-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg></span></div><div class="big" id="k-review">1</div><div class="note">Instagram · drafted 3 Dec</div></div>
       <div class="card kpi"><div class="lbl">Planned posts<span class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span></div><div class="big" id="k-slots">3</div><div class="note">next 7 days</div></div>
-      <div class="card kpi"><div class="lbl">AI work sessions<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span></div><div class="big" id="k-sessions">–</div><div class="note" id="k-sessions-n">for your brand</div></div>
+      <a class="card kpi" href="#tasks"><div class="lbl">Marketing tasks done<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="big"><span id="k-tasks">–</span><small id="k-tasks-of"></small></div><div class="note" id="k-tasks-n">by your AI team</div></a>
       <div class="card kpi"><div class="lbl">Your plan<span class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg></span></div><div class="big" id="k-plan">–</div><div class="note" id="k-plan-n"></div></div>
     </section>
 
@@ -245,12 +260,49 @@
       </div>
     </section>
 
+    <section class="grid layout" id="brandkit">
+      <div class="card">
+        <h3>Brand kit <span class="muted" id="bk-saved">not sent yet</span></h3>
+        <div class="note">Give us your company details, logo and any photos. The Designer &amp; Video Producer uses them to make your images, posters and reels.</div>
+        <form id="bk-form" novalidate>
+          <div class="fields2" id="bk-fields"></div>
+          <div class="fields2">
+            <div>
+              <label class="drop" id="bk-logo-drop"><input type="file" id="bk-logo" accept="image/*">
+                <div class="pv" id="bk-logo-pv"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12h6M12 9v6"/></svg></div>
+                <div><b>Logo</b><small>PNG or JPG · tap or drop a file</small></div></label>
+            </div>
+            <div>
+              <label class="drop" id="bk-img-drop"><input type="file" id="bk-imgs" accept="image/*" multiple>
+                <div class="pv"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></div>
+                <div><b>Raw images</b><small>Product, team or place photos · up to 12</small></div></label>
+            </div>
+          </div>
+          <div class="thumbs" id="bk-thumbs"></div>
+          <div class="btnrow"><button class="btn dark" type="button" id="bk-mail">Email details to agency</button><button class="btn orange" type="submit">Save brand kit</button></div>
+          <div class="ok-msg" id="bk-msg"></div>
+        </form>
+      </div>
+      <div class="col">
+        <div class="card" id="chat">
+          <h3><span class="who"><span class="av">PM</span><span><span class="role">Your Project Manager</span><span class="kit" style="display:block">usually replies within 1 working day</span></span></span></h3>
+          <div class="thread" id="thread"></div>
+          <form class="composer" id="composer"><textarea id="msg" rows="1" placeholder="Write to your project manager…"></textarea><button class="btn orange" type="submit">Send</button></form>
+        </div>
+        <div class="card" id="tasks">
+          <h3>Your marketing tasks <span class="muted" id="tasks-n"></span></h3>
+          <div class="list" id="task-list"></div>
+        </div>
+      </div>
+    </section>
+
     <section class="grid layout" id="plan">
       <div class="card">
         <h3>Plan &amp; billing <span id="plan-status"></span></h3>
         <div class="big" id="plan-price">–</div>
         <div class="note" id="plan-name"></div>
-        <div style="margin-top:18px"><div class="muted" style="display:flex;justify-content:space-between"><span>Posts used this month</span><span id="use-n">–</span></div><div class="meter"><i id="use-bar" style="width:0"></i></div></div>
+        <div style="margin-top:18px"><div class="muted" style="display:flex;justify-content:space-between"><span>Images and posters delivered this month</span><span id="use-n">–</span></div><div class="meter"><i id="use-bar" style="width:0"></i></div></div>
+        <div style="margin-top:12px"><div class="muted" style="display:flex;justify-content:space-between"><span>Instagram reels delivered this month</span><span id="reel-n">–</span></div><div class="meter"><i id="reel-bar" style="width:0"></i></div></div>
         <ul class="feat" id="plan-feat"></ul>
       </div>
       <div class="card">
@@ -312,21 +364,22 @@
 
 <script src="common.js"></script>
 <script>
-const ME = CLIENTS.find(c => c.name === "First Commit");
-const CLIENT_ROLES = ["Content Writer", "Lead Researcher", "Performance Analyst", "Support Triage"];
+const ME = currentClient() || CLIENTS[0];   // set by the login gate; the gate stays up until someone logs in
 const PIPE = { Planned:3, Drafted:1, Approved:0, Published:0 };
+// What has been made for the client this month (the intro post image is ready; reel 1 is in production).
+const DELIVERED = { images:1, reels:0 };
 let ROWS = [], RANGE = 30;
 
 function subscribeLink(p, upgrade) {
   if (p.checkout) return p.checkout;
-  const subj = `${upgrade ? "Change" : "Subscribe"} ${ME.name} to the ${p.name} plan (€${p.price}/month)`;
-  const body = `Hi AI Marketing Agency,\n\nPlease move ${ME.name} (${ME.handle}) to the ${p.name} plan at €${p.price} per month.\n\nThanks!`;
+  const subj = `${upgrade ? "Change" : "Subscribe"} ${ME.name} to ${p.name} (€${p.price}/month)`;
+  const body = `Hi AI Marketing Agency,\n\nPlease move ${ME.name} (${ME.handle}) to ${p.name} (${p.tier}) at €${p.price} per month.\n\nThanks!`;
   return `mailto:${AGENCY_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
 }
 
 function renderPlan() {
   const p = planById(ME.plan), idx = PLANS.indexOf(p), next = PLANS[idx + 1];
-  const used = PIPE.Drafted + PIPE.Published;
+  const used = DELIVERED.images;
   document.getElementById("k-plan").textContent = p.name;
   const free = onFree(ME);
   document.getElementById("k-plan-n").textContent = free
@@ -338,15 +391,15 @@ function renderPlan() {
   const list = document.getElementById("plan-list");
   list.innerHTML = `<div class="ph"><span>All plans</span><span>${free ? "you're on 2 free months" : "billed monthly"}</span></div>` +
     (free ? `<div class="prow free"><div><b>Free start</b><span>First ${FREE_MONTHS} months on ${p.name} · until ${fmtDate(ME.freeUntil)}</span></div><div class="pp">€0<small> now</small></div></div>` : "") +
-    PLANS.map(pl => `<button class="prow" data-id="${pl.id}"><div><b>${pl.name}</b><span>${pl.id === p.id ? (free ? "your plan from " + fmtDate(ME.freeUntil) : "your plan") : pl.posts + " posts · " + pl.team.length + " AI employees"}</span></div>
+    PLANS.map(pl => `<button class="prow" data-id="${pl.id}"><div><b>${pl.name}</b><span>${pl.id === p.id ? (free ? "your plan from " + fmtDate(ME.freeUntil) : "your plan") : planLine(pl)}</span></div>
       <div class="pp">€${pl.price}<small> / month</small></div></button>`).join("");
   const pick = planStack(document.getElementById("plan-stack"), p.id, pl => pl.id === p.id ? {
       tag: tag(ME.status === "active" ? "ok" : "warn", "your plan · " + (free ? "2 months free" : ME.status)),
       html: `<div class="muted">${free ? "Free until " + fmtDate(ME.freeUntil) + " · first payment then" : "Next payment " + fmtDate(ME.renews)}</div>
-        <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag orange">${used} / ${pl.posts} posts</span></div>`,
+        <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag orange">${used} / ${pl.images} images</span></div>`,
     } : {
       tag: `<span class="tag orange">${PLANS.indexOf(pl) > idx ? "upgrade" : "switch"}</span>`,
-      html: `<div class="muted">${pl.posts} posts · ${pl.platforms} platform${pl.platforms > 1 ? "s" : ""} · ${pl.team.length} AI employees</div>
+      html: `<div class="muted">${planLine(pl)} · ${pl.team.length} AI employees</div>
         <div class="price"><b>${eur(pl.price)}<small> / month</small></b><span class="tag">${pl.report}</span></div>`,
     }, sel => {
       list.querySelectorAll(".prow[data-id]").forEach(r => r.classList.toggle("sel", r.dataset.id === sel.id));
@@ -365,12 +418,14 @@ function renderPlan() {
   document.getElementById("plan-price").innerHTML = free
     ? `€0.00<small> until ${fmtDate(ME.freeUntil)}, then ${eur(p.price)} / month</small>`
     : `${eur(p.price)}<small>/ month</small>`;
-  document.getElementById("plan-name").textContent = p.name + " plan · " + p.team.length + " AI employees work for you: " + p.team.join(", ");
-  document.getElementById("use-n").textContent = used + " of " + p.posts;
-  document.getElementById("use-bar").style.width = Math.min(100, used / p.posts * 100) + "%";
+  document.getElementById("plan-name").textContent = p.name + " (" + p.tier + ") · " + p.team.length + " AI employees work for you: " + p.team.join(", ");
+  document.getElementById("use-n").textContent = used + " of " + p.images;
+  document.getElementById("use-bar").style.width = Math.min(100, used / p.images * 100) + "%";
+  document.getElementById("reel-n").textContent = DELIVERED.reels + " of " + p.reels;
+  document.getElementById("reel-bar").style.width = Math.min(100, DELIVERED.reels / p.reels * 100) + "%";
   document.getElementById("plan-feat").innerHTML = p.features.map(f => `<li>${esc(f)}</li>`).join("");
   document.getElementById("bill").innerHTML = `
-    <dt>Plan</dt><dd>${p.name}</dd><dt>Price</dt><dd>${eur(p.price)} per month (first ${FREE_MONTHS} months free)</dd>
+    <dt>Plan</dt><dd>${p.name} (${p.tier})</dd><dt>Price</dt><dd>${eur(p.price)} per month (first ${FREE_MONTHS} months free)</dd>
     <dt>Client since</dt><dd>${fmtDate(ME.since)}</dd><dt>Free months</dt><dd>${fmtDate(ME.since)} – ${fmtDate(ME.freeUntil)}</dd>
     <dt>${free ? "First payment" : "Next payment"}</dt><dd>${fmtDate(ME.renews)}</dd>
     <dt>Payment method</dt><dd>Invoice · or card, Apple Pay, Google Pay, PayPal</dd><dt>Questions</dt><dd><a href="mailto:${AGENCY_EMAIL}" style="color:var(--orange2)">${AGENCY_EMAIL}</a></dd>`;
@@ -380,10 +435,10 @@ function renderPlan() {
     const btn = cur ? `<a class="btn dark" aria-disabled="true">Your current plan</a>`
       : `<a class="btn ${upg ? "orange" : "dark"}" href="#checkout" data-buy="${pl.id}">${upg ? "Upgrade to " : "Switch to "}${pl.name}</a>`;
     return `<div class="pcard ${cur ? "cur" : ""} ${pl.popular ? "pop" : ""}">
-      <div class="n">${pl.name}${cur ? tag("ok", "current") : pl.popular ? '<span class="tag orange">most popular</span>' : ""}</div>
+      <div class="n"><span>${pl.name} <span class="muted">${pl.tier}</span></span>${cur ? tag("ok", "current") : pl.popular ? '<span class="tag orange">most popular</span>' : ""}</div>
       <div class="p">€${pl.price}<small> / month</small></div>
       <div class="team" style="color:var(--green)">First ${FREE_MONTHS} months free</div>
-      <div class="team">${pl.team.length} AI employees · ${pl.posts} posts · ${pl.report.toLowerCase()}</div>
+      <div class="team">${planLine(pl)} · ${pl.team.length} AI employees · ${pl.report.toLowerCase()}</div>
       <ul class="feat">${pl.features.map(f => `<li>${esc(f)}</li>`).join("")}</ul>${btn}</div>`;
   }).join("");
 }
@@ -405,11 +460,8 @@ function renderFeed() {
 }
 
 function render({ rows, live }) {
-  ROWS = rows.filter(r => CLIENT_ROLES.includes(r.role));
+  ROWS = rows.filter(r => DELIVERY_ROLES.includes(r.role));
   sourceBadge(document.getElementById("source"), live);
-  const done = ROWS.filter(r => r.kind !== "skip");
-  document.getElementById("k-sessions").textContent = done.length;
-  document.getElementById("k-sessions-n").textContent = ROWS.filter(r => r.kind === "ok").length + " fully completed";
   document.getElementById("c-total").textContent = ROWS.length;
   renderChart();
   statusStrip(document.getElementById("c-strip"), document.getElementById("c-legend"), ROWS);
@@ -421,11 +473,108 @@ barChart(document.getElementById("c-pipe"), Object.entries(PIPE).map(([label, va
 document.querySelectorAll("#c-pipe .bar").forEach((b, i) => b.classList.toggle("hi", i === 1));
 
 document.getElementById("q").addEventListener("input", renderFeed);
-document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); document.getElementById("q").focus(); } });
+document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById("q").focus(); } });
 bindSeg(document.getElementById("range"), v => { RANGE = v; renderChart(); });
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderChart, 120); });
 const refresh = () => loadLedger().then(render);
 document.getElementById("reload").onclick = e => { const b = e.currentTarget; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); refresh(); };
+// ---- login gate ----
+(() => {
+  const gate = document.getElementById("gate"), form = document.getElementById("login"), err = document.getElementById("l-err");
+  if (currentClient()) gate.classList.add("hide"); else setTimeout(() => document.getElementById("l-user").focus(), 50);
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const c = loginClient(document.getElementById("l-user").value, document.getElementById("l-code").value);
+    if (!c) { err.textContent = "That client ID and access code don't match."; return; }
+    if (c.id !== ME.id) { location.reload(); return; }
+    err.textContent = ""; form.reset(); gate.classList.add("hide");
+  });
+  document.getElementById("logout").onclick = () => { logoutClient(); gate.classList.remove("hide"); document.getElementById("l-user").focus(); };
+  document.getElementById("me-av").textContent = ME.initials;
+  document.getElementById("me-name").textContent = ME.name;
+  document.getElementById("me-handle").textContent = ME.handle;
+  document.getElementById("hello").textContent = "Welcome back, " + ME.name;
+})();
+
+// ---- marketing tasks done (from the agency's task board) ----
+function renderTasks() {
+  const mine = getTasks().filter(t => t.for === ME.name);
+  const done = mine.filter(t => t.status === "done"), doing = mine.filter(t => t.status === "doing");
+  document.getElementById("k-tasks").textContent = done.length;
+  document.getElementById("k-tasks-of").textContent = "/ " + mine.length;
+  document.getElementById("k-tasks-n").textContent = doing.length + " in progress now";
+  document.getElementById("tasks-n").textContent = done.length + " done · " + doing.length + " in progress";
+  const order = { doing:0, todo:1, done:2 }, kind = { doing:"warn", todo:"skip", done:"ok" };
+  document.getElementById("task-list").innerHTML = mine.sort((a, b) => order[a.status] - order[b.status]).map(t => {
+    const a = agentByRole(t.role) || { short:"AI" };
+    return `<div class="item"><div class="av">${a.short}</div><div style="min-width:0"><div class="t" title="${esc(t.task)}">${esc(t.task)}</div>
+      <div class="s">${esc(t.role)}${t.due ? " · due " + fmtDate(t.due) : ""}</div></div><div class="r ${kind[t.status]}">${TASK_STATUS[t.status]}</div></div>`;
+  }).join("") || '<div class="dimtxt">No tasks yet.</div>';
+}
+
+// ---- brand kit: details, logo and raw images ----
+(() => {
+  const $ = id => document.getElementById(id);
+  let kit = getBrand(ME.id);
+  $("bk-fields").innerHTML = BRAND_FIELDS.map(([k, label, long]) => `<label class="fld ${long ? "wide" : ""}"><span>${label}</span>
+    ${long ? `<textarea data-k="${k}" rows="2"></textarea>` : `<input data-k="${k}">`}</label>`).join("");
+  const inputs = [...$("bk-fields").querySelectorAll("[data-k]")];
+  const paint = () => {
+    inputs.forEach(i => { i.value = kit.details[i.dataset.k] || (i.dataset.k === "company" ? ME.name : i.dataset.k === "web" ? ME.handle : ""); });
+    $("bk-logo-pv").innerHTML = kit.logo ? `<img src="${kit.logo.src}" alt="Your logo">` : $("bk-logo-pv").innerHTML;
+    $("bk-thumbs").innerHTML = kit.images.map(im => `<figure><img src="${im.src}" alt="${esc(im.name)}" title="${esc(im.name)}"><button type="button" data-rm="${im.id}" aria-label="Remove ${esc(im.name)}">×</button></figure>`).join("");
+    $("bk-saved").innerHTML = kit.savedAt ? tag("ok", "sent " + fmtTime(new Date(kit.savedAt))) : "not sent yet";
+  };
+  const collect = () => inputs.forEach(i => kit.details[i.dataset.k] = i.value.trim());
+  const save = msg => {
+    collect();
+    if (!saveBrand(ME.id, kit)) { $("bk-msg").className = "err-msg"; $("bk-msg").textContent = "Your browser's storage is full: remove a few images and save again."; return; }
+    kit = getBrand(ME.id); paint();
+    $("bk-msg").className = "ok-msg"; $("bk-msg").textContent = msg || "Saved. Your project manager can see it now.";
+  };
+  const addFiles = async (files, logo) => {
+    try {
+      if (logo) { kit.logo = await shrinkImage(files[0], 400, "image/png"); }
+      else {
+        const room = 12 - kit.images.length;
+        for (const f of [...files].slice(0, room)) kit.images.push(await shrinkImage(f));
+        if (files.length > room) $("bk-msg").textContent = "Only the first 12 images are kept.";
+      }
+      save("Uploaded and saved.");
+    } catch (e) { $("bk-msg").className = "err-msg"; $("bk-msg").textContent = e.message; }
+  };
+  $("bk-logo").onchange = e => e.target.files.length && addFiles(e.target.files, true);
+  $("bk-imgs").onchange = e => { e.target.files.length && addFiles(e.target.files, false); e.target.value = ""; };
+  [["bk-logo-drop", true], ["bk-img-drop", false]].forEach(([id, logo]) => {
+    const d = $(id);
+    d.addEventListener("dragover", e => { e.preventDefault(); d.classList.add("over"); });
+    d.addEventListener("dragleave", () => d.classList.remove("over"));
+    d.addEventListener("drop", e => { e.preventDefault(); d.classList.remove("over"); const f = [...e.dataTransfer.files].filter(x => x.type.startsWith("image/")); f.length && addFiles(f, logo); });
+  });
+  $("bk-thumbs").addEventListener("click", e => { const b = e.target.closest("[data-rm]"); if (!b) return; kit.images = kit.images.filter(i => i.id !== b.dataset.rm); save("Image removed."); });
+  $("bk-form").addEventListener("submit", e => { e.preventDefault(); save(); });
+  $("bk-mail").onclick = () => {
+    collect();
+    const body = BRAND_FIELDS.map(([k, l]) => l + ": " + (kit.details[k] || "–")).join("\n") + "\n\nLogo and images: I'll attach them to this email.";
+    location.href = `mailto:${AGENCY_EMAIL}?subject=${encodeURIComponent("Brand kit for " + ME.name)}&body=${encodeURIComponent(body)}`;
+  };
+  paint();
+})();
+
+// ---- chat with the Project Manager ----
+(() => {
+  const thread = document.getElementById("thread"), box = document.getElementById("msg");
+  const draw = () => renderChat(thread, getChat(ME.id), "client");
+  document.getElementById("composer").addEventListener("submit", e => {
+    e.preventDefault(); const t = box.value.trim(); if (!t) return;
+    addChat(ME.id, "client", t); box.value = ""; draw();
+  });
+  box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("composer").requestSubmit(); } });
+  draw();
+  onStoreChange(k => { if (k === chatKey(ME.id)) draw(); if (k === "tasks") renderTasks(); });
+})();
+
+renderTasks();
 renderPlan(); refresh(); setInterval(refresh, 60000); railSpy();
 
 // ---- checkout sheet: card, Apple Pay, Google Pay, PayPal ----
@@ -446,7 +595,7 @@ renderPlan(); refresh(); setInterval(refresh, 60000); railSpy();
     const same = plan.id === cur.id;
     $("co-title").textContent = same ? "Add a payment method" : (up ? "Upgrade to " : "Switch to ") + plan.name;
     $("co-sum").innerHTML = `
-      <div><span>${plan.name} plan · ${plan.team.length} AI employees · ${plan.posts} posts</span><span>${eur(plan.price)} / month</span></div>
+      <div><span>${plan.name} (${plan.tier}) · ${planLine(plan)}</span><span>${eur(plan.price)} / month</span></div>
       ${free() ? `<div class="muted"><span>Free months</span><span>until ${fmtDate(ME.freeUntil)}</span></div>
       <div class="muted"><span>First charge</span><span>${eur(plan.price)} on ${fmtDate(ME.freeUntil)}</span></div>` : ""}
       <div class="today"><span>Due today</span><b>${free() ? "€0.00" : eur(plan.price)}</b></div>`;
@@ -472,7 +621,7 @@ renderPlan(); refresh(); setInterval(refresh, 60000); railSpy();
     const label = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span>Processing…`;
     setTimeout(() => {
       btn.disabled = false; btn.innerHTML = label; card.reset();
-      $("co-done-t").textContent = plan.id === ME.plan ? "Payment method saved" : plan.name + " plan requested";
+      $("co-done-t").textContent = plan.id === ME.plan ? "Payment method saved" : plan.name + " requested";
       $("co-done-p").textContent = `Paying with ${via}. ` + (free()
         ? `You stay free until ${fmtDate(ME.freeUntil)}, then ${eur(plan.price)} a month. `
         : `${eur(plan.price)} a month from today. `) + "The agency confirms the change by email.";
