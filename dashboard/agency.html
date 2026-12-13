@@ -134,6 +134,7 @@
       <a class="tab" href="#leads"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Leads</a>
       <a class="tab" href="#tasks"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Tasks</a>
       <a class="tab" href="#clients"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Clients &amp; chat</a>
+      <a class="tab" href="#proposals"><svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/></svg>Proposals</a>
       <a class="tab" href="#plans"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>Plans</a>
       <a class="tab" href="#agents"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M16 14.6c2.6.1 4.6 1.8 5.3 5"/></svg>Team</a>
       <a class="tab" href="#ledger"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3"/></svg>Ledger</a>
@@ -236,6 +237,14 @@
         <div class="thread" id="thread"></div>
         <form class="composer" id="composer"><textarea id="msg" rows="1" placeholder="Reply to the client…"></textarea><button class="btn orange" type="submit">Send</button></form>
       </div>
+    </section>
+
+    <section class="card" id="proposals">
+      <h3>Content proposals <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted" id="pp-sum"></span><button class="chipbtn" id="pp-add">+ New proposal</button></span></h3>
+      <div class="note">Ideas and drafts the AI team sends to the client picked above. The client approves, asks for changes or declines each one in their dashboard. Only approved proposals may be published; revise one and it goes back to the client as a new version.</div>
+      <div class="scroll"><table id="t-props">
+        <thead><tr><th>Proposal</th><th>Type</th><th>Suggested for</th><th>Status</th><th>Client feedback</th><th></th></tr></thead><tbody></tbody>
+      </table></div>
     </section>
 
     <section class="card" id="plans">
@@ -558,13 +567,70 @@ function renderClientPanel() {
   const last = t[t.length - 1];
   $("chat-unread").outerHTML = last && last.from === "client" ? `<span class="tag warn" id="chat-unread">client is waiting</span>` : `<span class="tag" id="chat-unread">up to date</span>`;
 }
-$("c-pick").onchange = renderClientPanel;
+$("c-pick").onchange = () => { renderClientPanel(); renderProposals(); };
 $("composer").addEventListener("submit", e => { e.preventDefault(); const t = $("msg").value.trim(); if (!t) return; addChat(pickedClient().id, "pm", t); $("msg").value = ""; renderClientPanel(); });
 $("msg").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("composer").requestSubmit(); } });
 
-function renderAll() { renderRoster(); renderLeads(); renderTaskTable(); renderClientPanel(); renderPlans(); if (ROWS.length) render({ rows:ROWS, live:LIVE }); }
+// ---- content proposals: what the AI team sends the client to approve before anything is posted ----
+function renderProposals() {
+  const c = pickedClient(), list = getProposals(c.id);
+  const n = s => list.filter(p => p.status === s).length;
+  $("pp-sum").textContent = `${c.name} · ${n("pending")} waiting · ${n("changes")} to revise · ${n("approved")} approved · ${n("published")} published`;
+  const order = { changes:0, approved:1, pending:2, published:3, declined:4 };
+  $("t-props").querySelector("tbody").innerHTML = list.slice().sort((a, b) => order[a.status] - order[b.status] || new Date(a.when) - new Date(b.when)).map(p => {
+    const st = PROPOSAL_STATUS[p.status], last = (p.feedback || []).filter(f => f.from === "client" && f.text).pop();
+    const act = p.status === "changes" ? `<button class="chipbtn" data-pp="revise">Revise &amp; resend</button>`
+      : p.status === "approved" ? `<button class="chipbtn" data-pp="publish">Mark published</button>`
+      : p.status === "pending" ? `<button class="chipbtn" data-pp="revise">Edit</button>` : "";
+    return `<tr data-id="${p.id}"><td><b>${esc(p.title)}</b>${p.version > 1 ? ` <span class="muted">v${p.version}</span>` : ""}<div class="muted">${esc(p.pillar)}</div></td>
+      <td>${esc(PROPOSAL_KINDS[p.kind] || p.kind)}</td><td style="white-space:nowrap">${fmtTime(new Date(p.when))}</td>
+      <td>${tag(st.kind, p.status === "pending" ? "waiting for client" : st.label)}</td><td>${last ? "“" + esc(last.text) + "”" : '<span class="muted">–</span>'}</td><td style="text-align:right">${act}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="muted">No proposals for ${esc(c.name)} yet.</td></tr>`;
+}
+function proposalEditor(p) {
+  const c = pickedClient(), isNew = !p;
+  p = p || { kind:"post", platform:"Instagram", pillar:pillarsFor(c.id)[0], title:"", idea:"", caption:"", tags:[], slide:{ kicker:"", headline:"", accent:"", code:"", sub:"" },
+             when:new Date(Date.now() + 3 * 864e5).toISOString(), by:["Brand & Content Strategist", "Creative Director & Copywriter", "Designer & Video Producer"] };
+  const last = (p.feedback || []).filter(f => f.from === "client" && f.text).pop();
+  const local = new Date(new Date(p.when) - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  openModal(isNew ? "New proposal for " + c.name : "Revise · " + p.title, `<form id="ppf">
+    ${last ? `<div class="note" style="margin:0 0 6px">Client asked: “${esc(last.text)}”</div>` : ""}
+    <div class="fields2">
+      <label class="fld wide"><span>Title</span><input name="title" value="${esc(p.title)}" required></label>
+      <label class="fld"><span>Type</span><select name="kind">${Object.entries(PROPOSAL_KINDS).map(([k, l]) => `<option value="${k}" ${k === p.kind ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="fld"><span>Pillar</span><select name="pillar">${pillarsFor(c.id).map(x => `<option ${x === p.pillar ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label>
+      <label class="fld wide"><span>Idea (why this post)</span><textarea name="idea" rows="2">${esc(p.idea)}</textarea></label>
+      <label class="fld wide"><span>Visual headline</span><input name="headline" value="${esc(p.slide.headline)}"></label>
+      <label class="fld"><span>Highlighted word</span><input name="accent" value="${esc(p.slide.accent)}"></label>
+      <label class="fld"><span>Code / tag line</span><input name="code" value="${esc(p.slide.code)}"></label>
+      <label class="fld wide"><span>Caption</span><textarea name="caption" rows="4">${esc(p.caption)}</textarea></label>
+      <label class="fld"><span>Hashtags</span><input name="tags" value="${esc((p.tags || []).join(" "))}"></label>
+      <label class="fld"><span>Suggested time</span><input type="datetime-local" name="when" value="${local}"></label>
+    </div>
+    <div class="btnrow"><button class="btn orange" type="submit">${isNew ? "Send to client" : "Send new version to client"}</button></div></form>`, body => {
+    body.querySelector("#ppf").addEventListener("submit", e => {
+      e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (!d.title.trim()) return;
+      const list = getProposals(c.id), cur = isNew ? { id:uid(), created:nowISO(), version:0, feedback:[], ...p } : list.find(x => x.id === p.id);
+      Object.assign(cur, { title:d.title.trim(), kind:d.kind, pillar:d.pillar, idea:d.idea.trim(), caption:d.caption.trim(),
+        tags:d.tags.split(/\s+/).filter(Boolean), when:new Date(d.when || Date.now()).toISOString(), status:"pending", version:(cur.version || 0) + 1,
+        slide:{ ...cur.slide, kicker:cur.slide.kicker || (PROPOSAL_KINDS[d.kind] || "").toUpperCase(), headline:d.headline.trim(), accent:d.accent.trim(), code:d.code.trim() } });
+      cur.feedback.push({ from:"Creative Director & Copywriter", status:"pending", text:isNew ? "" : "sent a new version", ts:nowISO() });
+      if (isNew) list.unshift(cur);
+      saveProposals(c.id, list); closeModal(); renderAll();
+    });
+  });
+}
+$("pp-add").onclick = () => proposalEditor();
+$("t-props").addEventListener("click", e => {
+  const b = e.target.closest("[data-pp]"); if (!b) return;
+  const c = pickedClient(), id = b.closest("tr").dataset.id, p = getProposals(c.id).find(x => x.id === id);
+  if (b.dataset.pp === "revise") proposalEditor(p);
+  if (b.dataset.pp === "publish") { updateProposal(c.id, id, "published", "", "Project Manager"); renderAll(); }
+});
+
+function renderAll() { renderRoster(); renderLeads(); renderTaskTable(); renderClientPanel(); renderProposals(); renderPlans(); if (ROWS.length) render({ rows:ROWS, live:LIVE }); }
 onStoreChange(() => renderAll());
-renderLeads(); renderTaskTable(); renderClientPanel();
+renderLeads(); renderTaskTable(); renderClientPanel(); renderProposals();
 renderPlans(); refresh(); setInterval(refresh, 60000); railSpy();
 </script>
 </body>

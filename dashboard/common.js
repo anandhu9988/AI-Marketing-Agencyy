@@ -406,6 +406,130 @@ const getTasks = () => store.get("tasks", () => [
 ]);
 const saveTasks = list => store.set("tasks", list);
 
+// =====================================================================================
+// Content proposals: ideas and finished drafts the AI team makes for a client's social media.
+// Every proposal waits in the client dashboard until the client approves it. Nothing is
+// uploaded to a social network before that: approved posts go to the publishing queue,
+// "changes requested" goes back to the Creative Director, and declined ideas are dropped.
+// Kept in the browser like the chat (see the note above store).
+// =====================================================================================
+const PROPOSAL_STATUS = {
+  pending:   { label:"waiting for you",   kind:"warn" },
+  changes:   { label:"changes requested", kind:"orange" },
+  approved:  { label:"approved",          kind:"ok" },
+  declined:  { label:"declined",          kind:"skip" },
+  published: { label:"published",         kind:"ok" },
+};
+const PROPOSAL_KINDS = { post:"Image post", carousel:"Carousel", reel:"Reel", story:"Story" };
+// The content pillars each client agreed to (shown in the client dashboard and used for new ideas).
+const PILLARS = { firstcommit:["Git basics", "Python", "VS Code", "How the web works"] };
+const pillarsFor = id => PILLARS[id] || ["Tips", "Behind the scenes", "Your product", "Your customers"];
+
+const proposalKey = id => "proposals." + id;
+// Seed for the demo client: the intro post already drafted, plus three more ideas from the team.
+const seedProposals = id => id !== "firstcommit" ? [] : [
+  { id:uid(), kind:"post", platform:"Instagram", pillar:"Git basics", status:"pending", version:1, created:"2026-12-03T10:59:00+02:00",
+    when:"2026-12-04T21:30:00+02:00", title:"Intro post: Hello, World",
+    idea:"Introduce the account with the first thing every developer does: a first commit.",
+    slide:{ kicker:"001 / HELLO, WORLD", headline:"Every developer has a first commit. This is", accent:"ours.", code:'git commit -m "first commit"', sub:"The tips we wish we had in our first semester. One small, tested tip at a time." },
+    caption:"First Commit shares the tips we wish we had in our first semester.\nThis account is for anyone writing their first lines of code.\nShort, tested tips on Git, Python, VS Code and how the web works, explained in plain words.",
+    tags:["#coding", "#git", "#learntocode", "#programmingtips"],
+    by:["Brand & Content Strategist", "Creative Director & Copywriter", "Designer & Video Producer"], feedback:[] },
+  { id:uid(), kind:"carousel", platform:"Instagram", pillar:"Git basics", status:"pending", version:1, created:"2026-12-10T09:20:00+02:00",
+    when:"2026-12-16T21:30:00+02:00", title:"5 Git commands you'll use every day",
+    idea:"A save-worthy carousel: one command per slide, with what it does in one plain sentence.",
+    slide:{ kicker:"002 / GIT BASICS", headline:"5 Git commands you'll use", accent:"every day.", code:"git status", sub:"Swipe → status, add, commit, push, pull. Save it for your next project." },
+    caption:"You don't need 100 Git commands. You need these 5.\nSwipe through, then try each one in a test folder.\nWhich one confused you most when you started?",
+    tags:["#git", "#github", "#codingforbeginners", "#devtips"],
+    beats:["Slide 1: hook", "Slides 2–6: one command each", "Slide 7: save + follow"],
+    by:["Brand & Content Strategist", "Creative Director & Copywriter", "Designer & Video Producer"], feedback:[] },
+  { id:uid(), kind:"reel", platform:"Instagram", pillar:"VS Code", status:"pending", version:1, created:"2026-12-11T11:05:00+02:00",
+    when:"2026-12-18T19:00:00+02:00", title:"Reel: 3 VS Code shortcuts in 15 seconds",
+    idea:"Fast screen recording with big captions; trend audio. Short reels like this are what beginners share.",
+    slide:{ kicker:"REEL · 15 SEC", headline:"3 VS Code shortcuts that feel like", accent:"cheating.", code:"Ctrl + D  ·  Alt + ↑  ·  Ctrl + P", sub:"Multi-cursor, move a line, jump to any file." },
+    caption:"Stop scrolling through files. 3 shortcuts, 15 seconds.\nMac: swap Ctrl for Cmd and Alt for Option.",
+    tags:["#vscode", "#coding", "#productivity", "#devtips"],
+    beats:["0–2s: hook text on screen", "2–12s: one shortcut every 3 seconds", "12–15s: \"Follow for one tip a day\""],
+    by:["Brand & Content Strategist", "Creative Director & Copywriter", "Designer & Video Producer"], feedback:[] },
+  { id:uid(), kind:"post", platform:"Instagram", pillar:"How the web works", status:"pending", version:1, created:"2026-12-12T09:40:00+02:00",
+    when:"2026-12-20T21:30:00+02:00", title:"What happens when you type a URL?",
+    idea:"Explain DNS → server → HTML in 4 steps. Good for comments: ask what they want explained next.",
+    slide:{ kicker:"003 / THE WEB", headline:"What actually happens when you press", accent:"Enter?", code:"you → DNS → server → page", sub:"4 steps, 1 second. Explained in plain words in the caption." },
+    caption:"1. Your browser asks DNS where the site lives.\n2. It connects to that server.\n3. The server sends back HTML.\n4. Your browser draws the page.\nWhat should we explain next?",
+    tags:["#webdevelopment", "#howitworks", "#learntocode"],
+    by:["Brand & Content Strategist", "Creative Director & Copywriter", "Designer & Video Producer"], feedback:[] },
+];
+const getProposals = id => store.get(proposalKey(id), () => seedProposals(id));
+const saveProposals = (id, list) => store.set(proposalKey(id), list);
+const proposalCount = (id, status) => getProposals(id).filter(p => p.status === status).length;
+
+// Set a proposal's status and keep a history of who said what. Requests for changes and
+// approvals also create a task on the agency's task board, so the right AI employee picks it up.
+function updateProposal(clientId, pid, status, note, from = "client") {
+  const list = getProposals(clientId), p = list.find(x => x.id === pid);
+  if (!p) return null;
+  p.status = status;
+  p.feedback = p.feedback || [];
+  p.feedback.push({ from, status, text:(note || "").trim(), ts:nowISO() });
+  saveProposals(clientId, list);
+  const c = CLIENTS.find(x => x.id === clientId), forName = c ? c.name : clientId;
+  const task = status === "changes" ? { role:"Creative Director & Copywriter", task:`Revise proposal "${p.title}": ${(note || "see client notes").trim()}` }
+             : status === "approved" ? { role:"Project Manager", task:`Schedule approved post "${p.title}" for ${fmtTime(new Date(p.when))}` } : null;
+  if (from === "client" && task) { const ts = getTasks(); ts.unshift({ id:uid(), ...task, for:forName, due:p.when.slice(0, 10), status:"todo" }); saveTasks(ts); }
+  return p;
+}
+
+// "Ask the AI team for ideas": the Brand & Content Strategist picks the angle, the Creative Director
+// writes the copy and the Designer lays out the slide. On this static site it is built from the
+// client's brand kit and pillars with templates; the agents' real drafts replace these when they run.
+const IDEA_TEMPLATES = [
+  { kind:"carousel", title:p => `Beginner mistakes in ${p}`, kicker:"MISTAKES", headline:p => `4 ${p} mistakes everyone makes`, accent:"once.",
+    code:p => `# ${p.toLowerCase()} · mistake 1 of 4`, sub:"Swipe to see each mistake and the quick fix.",
+    idea:p => `A "mistakes" carousel about ${p}: saves and shares well because people recognise themselves.`,
+    caption:(p, kit) => `We all made these when we started with ${p}.\nSwipe for the fix to each one.${kit.audience ? "\nMade for " + kit.audience.split(/[.\n]/)[0].toLowerCase() + "." : ""}\nWhich one did you make?`,
+    beats:["Slide 1: hook", "Slides 2–5: mistake → fix", "Slide 6: save + follow"] },
+  { kind:"reel", title:p => `Reel: ${p} in 20 seconds`, kicker:"REEL · 20 SEC", headline:p => `${p}, explained before your coffee gets`, accent:"cold.",
+    code:p => `▶ ${p.toLowerCase()} 101`, sub:"Quick cuts, big captions, one idea.",
+    idea:p => `A 20-second explainer reel on ${p} with on-screen text, so it works with the sound off.`,
+    caption:p => `${p} in 20 seconds. No jargon.\nFollow for one short tip a day.`,
+    beats:["0–3s: hook question", "3–17s: 3 quick points", "17–20s: call to follow"] },
+  { kind:"post", title:p => `Myth vs fact: ${p}`, kicker:"MYTH VS FACT", headline:p => `The ${p} myth that slows beginners`, accent:"down.",
+    code:() => "myth ✗   fact ✓", sub:"One myth, one fact, one thing to try today.",
+    idea:p => `Myth-busting post on ${p}: invites comments and shows expertise.`,
+    caption:p => `Myth: you need to know everything about ${p} before you start.\nFact: you learn it by doing one small thing at a time.\nWhat's one myth you believed?`,
+    beats:null },
+  { kind:"story", title:p => `Story poll: what should we teach about ${p}?`, kicker:"STORY · POLL", headline:p => `What should we explain next about`, accent:p => p + "?",
+    code:() => "A ▢   B ▢", sub:"Poll sticker with two options; the winner becomes next week's post.",
+    idea:p => `An Instagram Story poll so the audience picks the next ${p} topic. Builds engagement for free.`,
+    caption:() => "Story only (no feed caption). Poll: Option A / Option B.",
+    beats:["Frame 1: question + poll", "Frame 2: \"results on Friday\""] },
+];
+function generateProposals(clientId, n = 3) {
+  const kit = getBrand(clientId), d = kit.details || {}, pillars = pillarsFor(clientId);
+  const list = getProposals(clientId);
+  const used = new Set(list.map(p => p.title));
+  const out = [];
+  // next free evening slots, 2 days apart, starting the day after the last planned proposal
+  let t = Math.max(Date.now(), ...list.map(p => +new Date(p.when)));
+  for (let i = 0, tries = 0; out.length < n && tries < 40; i++, tries++) {
+    const tpl = IDEA_TEMPLATES[(list.length + i) % IDEA_TEMPLATES.length];
+    const pillar = pillars[(list.length + i * 3) % pillars.length];
+    const title = tpl.title(pillar);
+    if (used.has(title)) continue;
+    used.add(title);
+    t += 2 * 864e5; const when = new Date(t); when.setHours(tpl.kind === "reel" ? 19 : 21, tpl.kind === "reel" ? 0 : 30, 0, 0);
+    const accent = typeof tpl.accent === "function" ? tpl.accent(pillar) : tpl.accent;
+    const brandTag = "#" + (d.company || (CLIENTS.find(c => c.id === clientId) || {}).name || "brand").toLowerCase().replace(/[^a-z0-9]/g, "");
+    out.push({ id:uid(), kind:tpl.kind, platform:"Instagram", pillar, status:"pending", version:1, created:nowISO(), when:when.toISOString(), generated:true,
+      title, idea:tpl.idea(pillar),
+      slide:{ kicker:tpl.kicker, headline:tpl.headline(pillar), accent, code:tpl.code(pillar), sub:tpl.sub },
+      caption:tpl.caption(pillar, d), tags:[brandTag, "#" + pillar.toLowerCase().replace(/[^a-z0-9]/g, ""), "#tips"],
+      beats:tpl.beats, by:["Brand & Content Strategist", "Creative Director & Copywriter", "Designer & Video Producer"], feedback:[] });
+  }
+  saveProposals(clientId, [...out, ...list]);
+  return out;
+}
+
 // ---- small modal used for lead info, proposals and new tasks ----
 function openModal(title, html, onReady) {
   let back = document.getElementById("mback");

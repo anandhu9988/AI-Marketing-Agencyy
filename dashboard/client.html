@@ -74,6 +74,53 @@
   .prow.free .pp { color:var(--green); }
   .prow.sel { border-color:rgba(240,120,47,.6); background:rgba(240,120,47,.10); }
 
+
+  /* ---- proposals from the AI team: review before anything is posted ---- */
+  .prop-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .prop-head h3 { margin:0; }
+  .prop-tools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .props { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:16px; margin-top:16px; }
+  .prop { border-radius:20px; background:rgba(255,255,255,.035); border:1px solid var(--line); overflow:hidden; display:flex; flex-direction:column; animation:paneIn .35s ease both; }
+  .prop.st-pending { border-color:rgba(245,185,66,.35); }
+  .prop.st-approved, .prop.st-published { border-color:rgba(78,226,143,.35); }
+  .prop.st-declined { opacity:.6; }
+  .prop .ph2 { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 14px; font-size:12px; color:var(--mute); }
+  .prop .ph2 b { color:var(--text); font-weight:600; font-size:12px; }
+  .prop .ph2 .tag { white-space:nowrap; flex:none; }
+  .prop .ig { border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .prop .ig .hd { font-size:7.6cqw; width:84cqw; }
+  .prop .ig .cd { max-width:84cqw; overflow:hidden; text-overflow:ellipsis; }
+  .prop .ig.reel, .prop .ig.story { background:#191919; color:#F2EEE5; }
+  .prop .ig.reel .t1, .prop .ig.story .t1, .prop .ig.reel .tg, .prop .ig.story .tg { border-color:#F2EEE5; }
+  .prop .ig.reel .sb, .prop .ig.story .sb { color:#cfc9bd; }
+  .prop .ig.reel .cd, .prop .ig.story .cd { background:#E64B2E; color:#fff; }
+  .prop .ig .play { right:7.78cqw; top:15cqw; left:auto; width:11cqw; height:11cqw; border-radius:50%; background:rgba(255,255,255,.14); display:grid; place-items:center; font-size:4.4cqw; }
+  .prop .pb { padding:14px; display:grid; gap:8px; font-size:13px; flex:1; align-content:start; }
+  .prop .pt { font-weight:600; font-size:14px; }
+  .prop .idea { color:var(--mute); font-size:12.5px; }
+  .prop .cap { color:#d8cfc7; white-space:pre-line; font-size:12.5px; line-height:1.5; max-height:5.2em; overflow:hidden; position:relative; }
+  .prop .cap.open { max-height:none; }
+  .prop .more { justify-self:start; font-size:12px; color:var(--orange2); }
+  .prop .hash { color:#7fb2ff; font-size:12px; }
+  .prop .beats { margin:0; padding-left:18px; color:var(--mute); font-size:12px; }
+  .prop .by { display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-size:11.5px; color:var(--dim); }
+  .prop .by i { font-style:normal; width:24px; height:24px; border-radius:8px; display:inline-grid; place-items:center; font-size:10px; font-weight:700; background:rgba(240,120,47,.14); color:var(--orange2); }
+  .prop .hist { display:grid; gap:4px; font-size:12px; color:var(--mute); border-top:1px dashed var(--line2); padding-top:8px; }
+  .prop .hist b { color:var(--text); font-weight:500; }
+  .prop .acts { display:grid; grid-template-columns:1fr 1fr auto; gap:8px; padding:0 14px 14px; }
+  .prop .acts .btn { height:38px; font-size:12.5px; }
+  .prop .ask { display:none; padding:0 14px 14px; gap:8px; }
+  .prop .ask.on { display:grid; }
+  .prop .ask textarea { width:100%; min-height:64px; padding:10px 12px; border-radius:12px; border:1px solid var(--line2); background:rgba(255,255,255,.04); color:var(--text); font:inherit; font-size:13px; resize:vertical; box-sizing:border-box; }
+  .prop .ask .row { display:flex; gap:8px; justify-content:flex-end; }
+  .props-empty { padding:26px; text-align:center; border:1px dashed var(--line2); border-radius:18px; color:var(--mute); margin-top:16px; }
+  .thinking { display:none; align-items:center; gap:10px; margin-top:14px; padding:12px 14px; border-radius:14px; background:rgba(240,120,47,.08); border:1px solid rgba(240,120,47,.25); font-size:13px; }
+  .thinking.on { display:flex; }
+  .thinking .av3 { display:flex; } .thinking .av3 i { font-style:normal; width:26px; height:26px; margin-left:-6px; border-radius:50%; display:grid; place-items:center; font-size:10px; font-weight:700; background:#2a1a10; border:2px solid #120d0a; color:var(--orange2); animation:bob 1s ease-in-out infinite; }
+  .thinking .av3 i:nth-child(2) { animation-delay:.15s; } .thinking .av3 i:nth-child(3) { animation-delay:.3s; }
+  @keyframes bob { 50% { transform:translateY(-4px); } }
+  @media (prefers-reduced-motion:reduce) { .prop, .thinking .av3 i { animation:none; } }
+
   @media (max-width:1180px) { .three { grid-template-columns:1fr 1fr; } .three > :first-child { grid-row:span 2; } }
   @media (max-width:900px) { .plans3 { grid-template-columns:1fr; } }
   @media (max-width:760px) { .three { grid-template-columns:1fr; } .three > :first-child { grid-row:auto; } }
@@ -143,6 +190,7 @@
   <aside class="rail">
     <div class="logo client">FC</div>
     <a href="#overview" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span class="tt">Overview</span></a>
+    <a href="#proposals"><svg class="ic" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3z"/></svg><span class="tt">Proposals to approve</span></a>
     <a href="#drafts"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r=".8"/></svg><span class="tt">Posts &amp; calendar</span></a>
     <a href="#activity"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg><span class="tt">AI activity</span></a>
     <a href="#brandkit"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span class="tt">Brand kit &amp; uploads</span></a>
@@ -169,7 +217,7 @@
     </div>
 
     <section class="grid kpis">
-      <div class="card kpi"><div class="lbl">Posts to review<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5c-5 0-9 7-9 7s4 7 9 7 9-7 9-7-4-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg></span></div><div class="big" id="k-review">1</div><div class="note">Instagram · drafted 3 Dec</div></div>
+      <div class="card kpi"><div class="lbl">Posts to review<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5c-5 0-9 7-9 7s4 7 9 7 9-7 9-7-4-7-9-7z"/><circle cx="12" cy="12" r="3"/></svg></span></div><div class="big" id="k-review">–</div><div class="note" id="k-review-n">from your AI team</div></div>
       <div class="card kpi"><div class="lbl">Planned posts<span class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span></div><div class="big" id="k-slots">3</div><div class="note">next 7 days</div></div>
       <a class="card kpi" href="#tasks"><div class="lbl">Marketing tasks done<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="big"><span id="k-tasks">–</span><small id="k-tasks-of"></small></div><div class="note" id="k-tasks-n">by your AI team</div></a>
       <div class="card kpi"><div class="lbl">Your plan<span class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg></span></div><div class="big" id="k-plan">–</div><div class="note" id="k-plan-n"></div></div>
@@ -187,9 +235,9 @@
 
         <div class="grid pair">
           <div class="card promo">
-            <h2>1 post is ready <span>for your review</span></h2>
-            <p>Your Content Writer drafted the intro post for Instagram. Check the image and caption, then approve it or ask for changes.</p>
-            <a class="btn white" href="#drafts" style="margin-top:auto">Review post</a>
+            <h2 id="promo-h">Proposals are ready <span>for your review</span></h2>
+            <p id="promo-p">Your AI team drafted post ideas for Instagram. Check each image and caption, then approve it, ask for changes or decline it.</p>
+            <a class="btn white" href="#proposals" style="margin-top:auto">Review proposals</a>
           </div>
           <div class="card">
             <h3>Content pipeline <span class="muted">this week</span></h3>
@@ -211,6 +259,19 @@
           <div class="list" id="feed"></div>
         </div>
       </div>
+    </section>
+
+    <section class="card" id="proposals">
+      <div class="prop-head">
+        <h3>Proposals from your AI team <span class="muted" id="prop-n"></span></h3>
+        <div class="prop-tools">
+          <div class="seg" id="prop-filter"><button data-v="review" class="on">To review</button><button data-v="approved">Approved</button><button data-v="all">All</button></div>
+          <button class="btn orange sm" id="prop-gen" type="button">✦ Ask for new ideas</button>
+        </div>
+      </div>
+      <div class="note">Your Brand &amp; Content Strategist picks the idea, your Creative Director writes the copy and your Designer makes the visual. <b style="color:var(--text)">Nothing is uploaded to social media until you approve it.</b> Ask for changes and the team sends a new version.</div>
+      <div class="thinking" id="prop-thinking" aria-live="polite"><span class="av3"><i>BS</i><i>CD</i><i>DV</i></span><span id="prop-think-t">Your AI team is working on new ideas…</span></div>
+      <div class="props" id="prop-list"></div>
     </section>
 
     <section class="grid three" id="drafts">
@@ -318,7 +379,7 @@
       <div class="grid plans3" id="plan-cards"></div>
     </section>
 
-    <footer>Managed by AI Marketing Agency · Activity comes live from the agency's run ledger · Nothing is posted without your approval</footer>
+    <footer>Managed by AI Marketing Agency · Activity comes live from the agency's run ledger · Nothing is posted to social media without your approval</footer>
   </div>
 </div>
 
@@ -365,7 +426,7 @@
 <script src="common.js"></script>
 <script>
 const ME = currentClient() || CLIENTS[0];   // set by the login gate; the gate stays up until someone logs in
-const PIPE = { Planned:3, Drafted:1, Approved:0, Published:0 };
+const PIPE = () => ({ Ideas:proposalCount(ME.id, "changes"), "To review":proposalCount(ME.id, "pending"), Approved:proposalCount(ME.id, "approved"), Published:proposalCount(ME.id, "published") });
 // What has been made for the client this month (the intro post image is ready; reel 1 is in production).
 const DELIVERED = { images:1, reels:0 };
 let ROWS = [], RANGE = 30;
@@ -468,9 +529,11 @@ function render({ rows, live }) {
   renderFeed();
 }
 
-barChart(document.getElementById("c-pipe"), Object.entries(PIPE).map(([label, value]) => ({ label, value })));
-// highlight the stage that needs the client (Drafted = waiting for approval) instead of the tallest bar
-document.querySelectorAll("#c-pipe .bar").forEach((b, i) => b.classList.toggle("hi", i === 1));
+function renderPipe() {
+  barChart(document.getElementById("c-pipe"), Object.entries(PIPE()).map(([label, value]) => ({ label: label === "Ideas" ? "Revising" : label, value })));
+  // highlight the stage that needs the client (waiting for approval) instead of the tallest bar
+  document.querySelectorAll("#c-pipe .bar").forEach((b, i) => b.classList.toggle("hi", i === 1));
+}
 
 document.getElementById("q").addEventListener("input", renderFeed);
 document.addEventListener("keydown", e => { if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); document.getElementById("q").focus(); } });
@@ -572,6 +635,115 @@ function renderTasks() {
   box.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("composer").requestSubmit(); } });
   draw();
   onStoreChange(k => { if (k === chatKey(ME.id)) draw(); if (k === "tasks") renderTasks(); });
+})();
+
+// ---- proposals: the AI team's ideas and drafts, approved by the client before posting ----
+(() => {
+  const $ = id => document.getElementById(id);
+  let FILTER = "review";
+  const initials = role => (agentByRole(role) || { short:"AI" }).short;
+  const when = iso => fmt(new Date(iso), { weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+
+  function mock(p) {
+    const s = p.slide || {};
+    return `<div class="ig ${p.kind}" role="img" aria-label="${esc(PROPOSAL_KINDS[p.kind] + ": " + s.headline + " " + (s.accent || ""))}">
+      <div class="t1"><span>${esc(ME.name.toUpperCase())}</span><span>${esc(ME.handle)}</span></div>
+      <div class="n">${esc(s.kicker || "")}</div>
+      ${p.kind === "reel" ? '<div class="play">▶</div>' : ""}
+      <div class="hd">${esc(s.headline || p.title)} ${s.accent ? `<em>${esc(s.accent)}</em>` : ""}</div>
+      ${s.code ? `<div class="cd"><b>$</b> ${esc(s.code)}</div>` : ""}
+      <div class="sb">${esc(s.sub || "")}</div>
+      <div class="tg">${pillarsFor(ME.id).map((x, i) => `<div><span>0${i + 1}</span>${esc(x)}</div>`).join("")}</div>
+    </div>`;
+  }
+
+  function card(p) {
+    const st = PROPOSAL_STATUS[p.status], open = p.status === "pending" || p.status === "changes";
+    const hist = (p.feedback || []).filter(f => f.text || f.from !== "client").slice(-3).map(f =>
+      `<div><b>${f.from === "client" ? "You" : esc(f.from)}</b> · ${esc(PROPOSAL_STATUS[f.status] ? PROPOSAL_STATUS[f.status].label : f.status)}${f.text ? ": “" + esc(f.text) + "”" : ""} <span class="dimtxt">${fmtTime(new Date(f.ts))}</span></div>`).join("");
+    return `<article class="prop st-${p.status}" data-id="${p.id}">
+      <div class="ph2"><span><b>${esc(PROPOSAL_KINDS[p.kind] || p.kind)}</b> · ${esc(p.platform)} · ${esc(p.pillar)}${p.version > 1 ? " · v" + p.version : ""}</span>${tag(st.kind, st.label)}</div>
+      ${mock(p)}
+      <div class="pb">
+        <div class="pt">${esc(p.title)}</div>
+        <div class="idea">💡 ${esc(p.idea)}</div>
+        <div class="cap">${esc(p.caption)}</div>
+        <button class="more" type="button">Show full caption</button>
+        ${p.tags && p.tags.length ? `<div class="hash">${p.tags.map(esc).join(" ")}</div>` : ""}
+        ${p.beats ? `<ul class="beats">${p.beats.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+        <div class="by">${(p.by || []).map(r => `<i title="${esc(r)}">${initials(r)}</i>`).join("")} <span>Suggested for ${when(p.when)}</span></div>
+        ${hist ? `<div class="hist">${hist}</div>` : ""}
+      </div>
+      ${open && p.status === "pending" ? `<div class="acts">
+        <button class="btn orange" data-act="approve" type="button">Approve</button>
+        <button class="btn dark" data-act="ask" type="button">Request changes</button>
+        <button class="btn dark" data-act="decline" type="button" title="Decline this idea" aria-label="Decline">✕</button>
+      </div>
+      <form class="ask" data-ask>
+        <textarea placeholder="What should the team change? e.g. shorter caption, different colour, post on Saturday" required></textarea>
+        <div class="row"><button class="btn dark sm" type="button" data-act="cancel">Cancel</button><button class="btn orange sm" type="submit">Send to the team</button></div>
+      </form>` : p.status === "changes" ? `<div class="acts" style="grid-template-columns:1fr"><div class="dimtxt">Your Creative Director is making a new version. You'll see it here to approve.</div></div>`
+        : p.status === "approved" ? `<div class="acts" style="grid-template-columns:1fr auto"><div class="dimtxt" style="align-self:center">In the publishing queue for ${when(p.when)}</div><button class="btn dark sm" data-act="undo" type="button">Undo</button></div>`
+        : p.status === "declined" ? `<div class="acts" style="grid-template-columns:1fr auto"><div class="dimtxt" style="align-self:center">Declined. It won't be posted.</div><button class="btn dark sm" data-act="undo" type="button">Undo</button></div>` : ""}
+    </article>`;
+  }
+
+  function render() {
+    const all = getProposals(ME.id);
+    const pending = all.filter(p => p.status === "pending").length, changes = all.filter(p => p.status === "changes").length;
+    const show = all.filter(p => FILTER === "all" ? true : FILTER === "approved" ? ["approved", "published"].includes(p.status) : ["pending", "changes"].includes(p.status))
+      .sort((a, b) => (a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1) || new Date(a.when) - new Date(b.when));
+    $("prop-n").textContent = pending + " to review" + (changes ? " · " + changes + " being revised" : "");
+    $("prop-list").outerHTML = show.length ? `<div class="props" id="prop-list">${show.map(card).join("")}</div>`
+      : `<div class="props-empty" id="prop-list">${FILTER === "review" ? "You're all caught up. Ask your AI team for new ideas." : "Nothing here yet."}</div>`;
+    // overview: KPI, promo card and pipeline follow the proposals
+    $("k-review").textContent = pending;
+    $("k-review-n").textContent = pending ? "waiting for your approval" : "all reviewed";
+    $("promo-h").innerHTML = pending ? `${pending} proposal${pending > 1 ? "s are" : " is"} ready <span>for your review</span>` : `All caught up <span>nothing waiting</span>`;
+    $("promo-p").textContent = pending ? "Your AI team drafted post ideas for Instagram. Check each image and caption, then approve it, ask for changes or decline it." : "Every proposal has been reviewed. Ask your AI team for new ideas whenever you like.";
+    renderPipe();
+  }
+
+  $("proposals").addEventListener("click", e => {
+    const more = e.target.closest(".more");
+    if (more) { const c = more.previousElementSibling; c.classList.toggle("open"); more.textContent = c.classList.contains("open") ? "Show less" : "Show full caption"; return; }
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const art = b.closest(".prop"), id = art.dataset.id, act = b.dataset.act;
+    if (act === "ask") { art.querySelector("[data-ask]").classList.add("on"); art.querySelector("textarea").focus(); return; }
+    if (act === "cancel") { art.querySelector("[data-ask]").classList.remove("on"); return; }
+    if (act === "approve") updateProposal(ME.id, id, "approved");
+    if (act === "decline") updateProposal(ME.id, id, "declined");
+    if (act === "undo") updateProposal(ME.id, id, "pending", "", "client-undo");
+    render();
+  });
+  $("proposals").addEventListener("submit", e => {
+    if (!e.target.matches("[data-ask]")) return;
+    e.preventDefault();
+    const t = e.target.querySelector("textarea").value.trim(); if (!t) return;
+    updateProposal(ME.id, e.target.closest(".prop").dataset.id, "changes", t);
+    render();
+  });
+  bindSeg($("prop-filter"), () => {});
+  $("prop-filter").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { FILTER = b.dataset.v; render(); }));
+
+  $("prop-gen").onclick = () => {
+    const btn = $("prop-gen"), th = $("prop-thinking"), steps = [
+      "Brand & Content Strategist is picking angles from your pillars…",
+      "Creative Director & Copywriter is writing hooks and captions…",
+      "Designer & Video Producer is laying out the visuals…"];
+    btn.disabled = true; th.classList.add("on");
+    steps.forEach((s, i) => setTimeout(() => $("prop-think-t").textContent = s, i * 700));
+    setTimeout(() => {
+      const made = generateProposals(ME.id, 3);
+      th.classList.remove("on"); btn.disabled = false;
+      FILTER = "review"; $("prop-filter").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === "review"));
+      render();
+      if (made.length) document.querySelector(`.prop[data-id="${made[0].id}"]`)?.scrollIntoView({ behavior:"smooth", block:"nearest" });
+    }, steps.length * 700 + 300);
+  };
+
+  onStoreChange(k => { if (k === proposalKey(ME.id)) render(); });
+  render();
 })();
 
 renderTasks();
